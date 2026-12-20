@@ -1,0 +1,12 @@
+.env
+.env.*
+.claude/
+.playwright-mcp/
+tools/seed/
+models/
+docs/
+data/raw-stats.json.gz
+datos/lol/esports.json
+datos/lol/noticias.json
+*.local.csv
+supabase/.temp/

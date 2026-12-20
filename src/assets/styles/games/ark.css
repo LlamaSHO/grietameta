@@ -1,0 +1,175 @@
+@font-face {
+  font-family: Kalam;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/images/ark/fonts/Kalam-Bold.ttf") format("truetype");
+}
+
+[data-zone="ark"] {
+  --ob-r: #e0493a;
+  --ob-b: #3e92e0;
+  --ob-g: #62b43c;
+  --pp: #eae0c8;
+}
+
+[data-zone="ark"] .site-nav .sub {
+  background:linear-gradient(90deg,#0b201fdd,#13211afa 32% 68%,#0b201fcc),url(/images/ark/fondos/secuoyas.webp) center 44%/cover;
+  border-block:1px solid #aa95645c;
+  box-shadow:0 6px 16px #02090644;
+}
+[data-zone="ark"] .site-nav .sub-in {border-bottom:1px dashed #d2bd8444}
+[data-zone="ark"] .site-nav .slink svg{flex-shrink:0}
+
+[data-zone="ark"] .site-nav .gchip {
+  font-family: Kalam,"Segoe Print",cursive;
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--pp);
+  border-right-color: rgba(234,224,200,.14);
+}
+
+[data-zone="ark"] .site-nav .gchip img {
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px rgba(234,224,200,.25);
+}
+
+[data-zone="ark"] .site-nav .slink {
+  gap: 8px;
+  height: 50px;
+  padding: 0 9px;
+  color: #C9C2A8;
+  font-family: Kalam,"Segoe Print",cursive;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+[data-zone="ark"] .site-nav .slink:hover {
+  color: var(--pp);
+}
+
+[data-zone="ark"] .site-nav .sub .slink.on {
+  color: #2B2A1E!important;
+  background: none!important;
+}
+
+[data-zone="ark"] .site-nav .sub .slink.on::after {
+  left: 4px!important;
+  right: 4px!important;
+  bottom: 6px!important;
+  top: 6px!important;
+  height: auto!important;
+  z-index: -1;
+  background: #EAE0C8!important;
+  border-radius: 4px 4px 2px 2px;
+  box-shadow: 0 3px 0 #ba985e,0 6px 16px rgba(0,0,0,.4);
+  transform: rotate(-1deg);
+}
+
+[data-zone="ark"] .site-nav .sub .slink.on {
+  z-index: 0;
+}
+
+[data-zone="ark"] .site-nav .ark-ed {
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 3px;
+  background: transparent;
+  border: 2px solid rgba(224,73,58,.75);
+  color: #F08A7C;
+  font: 700 13px/1 Kalam,"Segoe Print",cursive;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  box-shadow: none;
+}
+
+[data-zone="ark"] .site-nav .ark-wip {
+  margin-left: 10px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: #E2B13C;
+  color: #2B2A1E;
+  font: 700 12px/1 'IBM Plex Sans',sans-serif;
+  letter-spacing: .04em;
+}
+
+[data-zone="ark"] .ark-status {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 860px) {
+  [data-zone="ark"] .site-nav .sub-in {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: 26px 30px;
+    gap: 0;
+    height: auto;
+    padding: 2px 10px 4px;
+    overflow: visible;
+  }
+  [data-zone="ark"] .site-nav .gchip {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    font-size: 16px;
+    gap: 5px;
+    border: 0;
+    padding: 0;
+  }
+  [data-zone="ark"] .site-nav .gchip img {
+    width: 19px;
+    height: 19px;
+  }
+  [data-zone="ark"] .site-nav .ark-status {
+    grid-column: 4 / -1;
+    grid-row: 1;
+  }
+  [data-zone="ark"] .site-nav .ark-ed {
+    display: none;
+  }
+  [data-zone="ark"] .site-nav .ark-wip {
+    font-size: 11px;
+  }
+  [data-zone="ark"] .site-nav .slink {
+    grid-row: 2;
+    justify-content: center;
+    height: 30px;
+    gap: 4px;
+    padding: 0 2px;
+    font-size: 14px;
+  }
+  [data-zone="ark"] .site-nav .slink.first-game {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    white-space: nowrap;
+    height: 26px;
+  }
+  [data-zone="ark"] .site-nav .slink::before {
+    width: 5px;
+    height: 10px;
+    flex-shrink: 0;
+  }
+  [data-zone="ark"] .site-nav .sub .slink.on::after {
+    inset: 2px 2px 4px !important;
+  }
+}
+
+@media (max-width: 470px) {
+  [data-zone="ark"] .site-nav .sub-in {
+    grid-template-columns: 1fr .85fr 1.17fr 1.24fr 1.12fr .78fr;
+    padding-inline: 5px;
+  }
+  [data-zone="ark"] .site-nav .slink { font-size: clamp(10px,2.95vw,14px); }
+  [data-zone="ark"] .site-nav .slink::before { display:none; }
+}
+@media (min-width:861px) and (max-width:1200px) {
+  [data-zone="ark"] .site-nav .ark-status { display:none; }
+  [data-zone="ark"] .site-nav .slink { white-space:nowrap; padding-inline:8px; }
+}
+@media(max-width:1060px){[data-zone="ark"] .site-nav .slink svg{display:none}}
+@media(max-width:1340px) and (min-width:861px){[data-zone="ark"] .site-nav .ark-status{display:none}}

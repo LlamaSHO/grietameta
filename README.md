@@ -1,152 +1,228 @@
 # GrietaMeta
 
-Sitio estático (un único `index.html` autocontenido: HTML + CSS + JS) con
-tier list, builds y winrates de campeones de League of Legends. Preparado
-para desplegarse en Vercel sin build ni dependencias.
+Web de guías y estadísticas de videojuegos (League of Legends, ARC Raiders y
+Zelda: Tears of the Kingdom), hecha con **Vue 3 + Vite + Vue Router** y
+desplegada en Vercel. Los usuarios irán en **Firebase** (Authentication +
+Cloud Firestore).
+
+## Puesta en marcha
+
+Antes de nada, copia `.env.example` como `.env` y rellena la configuración de
+Firebase (Consola de Firebase → Configuración del proyecto → Tus apps). El
+`.env` no se sube al repositorio. En Vercel, las mismas variables
+`VITE_FIREBASE_*` van en **Settings → Environment Variables**.
+
+```bash
+npm install
+npm run dev       # servidor de desarrollo en http://localhost:5173
+npm run build     # genera la web en dist/
+npm run preview   # sirve dist/ para probar el build
+```
 
 ## Estructura
 
 ```
-grietameta-vercel/
-├── index.html     # el sitio completo
-├── vercel.json     # configuración de despliegue (headers, URLs limpias)
-└── README.md
+├── index.html                 # entrada de Vite (fuentes, AdSense, <div id="app">)
+├── src/
+│   ├── main.js                # arranca Vue + router
+│   ├── App.vue                # nav + <RouterView> + footer, navegación sin recargar
+│   ├── router/index.js        # rutas, títulos y redirecciones de URLs antiguas
+│   ├── views/                 # una vista por página
+│   │   ├── HomeView.vue       #   /             portada: elige tu juego
+│   │   ├── LolView.vue        #   /lol          League of Legends (hub)
+│   │   ├── lol/               #   /lol/campeon/:id  ficha de campeón
+│   │   ├── arc-raiders/       #   /arc-raiders (hub), /arc-raiders/{objetos,misiones,enemigos},
+│   │   │                      #   /arc-raiders/mapas/:mapa
+│   │   ├── ZeldaView.vue      #   /zelda        hub con mapa interactivo e información
+│   │   ├── zelda/             #   /zelda/{santuarios,semillas,misiones,armaduras,conjuntos}
+│   │   ├── premium/, account/ #   /premium, /cuenta, /cuenta/premium
+│   │   ├── legal/             #   /privacidad, /publicidad
+│   │   ├── LoginView.vue      #   /login        iniciar sesión, crear cuenta, recuperar contraseña
+│   │   ├── ContactView.vue    #   /contacto
+│   │   └── CheckoutSuccessView.vue  # /exito (vuelta de Stripe)
+│   ├── components/            # piezas reutilizables (una carpeta por zona: home, lol, arc, zelda…)
+│   │   ├── nav/               #   nav central (SiteNav) + cuenta + nav de cada juego (games/)
+│   │   ├── maps/PanZoomMap.vue #  visor de mapas con arrastre y zoom (Zelda y ARC)
+│   │   ├── brand/GmMark.vue   #   marca GM (mini y animada)
+│   │   └── SiteFooter.vue     #   footer común
+│   ├── composables/           # lógica Vue reutilizable (sesión, datos de LoL, progreso de Zelda)
+│   ├── services/              # todo lo que se consume de fuera
+│   │   ├── firebase/          #   app, auth (usuarios), users (perfiles) y progreso de Zelda
+│   │   ├── riotStats.js, lol/ #   estadísticas de LoL + Data Dragon
+│   │   ├── arcRaiders.js      #   datos e imágenes de ARC Raiders
+│   │   ├── arcMaps.js         #   puntos de misión y zonas de enemigos por mapa
+│   │   ├── games.js           #   catálogo de juegos
+│   │   ├── contact.js         #   formulario de contacto (api/contact)
+│   │   └── premium.js         #   Stripe, vía las funciones de /api
+│   ├── data/                  # datos que van dentro del código (Zelda: guía y mapa)
+│   └── assets/styles/         # CSS global y uno por vista (styles/views/)
+├── public/                    # se sirve tal cual
+│   ├── data/                  # JSON (games.json, champion-stats.json, arc-raiders/)
+│   └── images/                # games/, arc-raiders/{items,bots,maps}/, zelda/
+├── api/                       # funciones serverless de Vercel (ver abajo)
+├── tools/                     # scripts de mantenimiento (Riot, ARC, Firebase)
+├── data/raw-stats.json.gz     # estado interno del Action de Riot (no se sirve)
+├── firebase.json, firestore.rules, .firebaserc
+└── vercel.json
 ```
 
-No hay proceso de build para el sitio: es HTML estático puro, así que Vercel
-lo sirve directamente. El `package.json` solo existe para las funciones
-serverless de `/api` y para el script de estadísticas de Riot.
+### Cómo están hechas las vistas
+
+Las páginas son componentes Vue. Cada vista se apoya en componentes de su zona en
+`src/components/<zona>/` con sus estilos en `<style scoped>`. Los pocos CSS
+que quedan en `src/assets/styles/views/<vista>.css` (listas de ARC) se
+encierran solos en `.view-<vista>` gracias a `postcss.config.js`, para que no
+afecten a otras páginas.
+
+### Nav y footer
+
+`App.vue` pinta en todas las páginas el nav central
+(`components/nav/SiteNav.vue`: logo · buscador de juegos · Premium y cuenta) y
+el footer (`components/SiteFooter.vue`). Cada ruta indica su juego en
+`meta.game`; con eso el nav añade debajo la barra de ese juego
+(`components/nav/games/`) y el footer pone su aviso legal. Para un juego
+nuevo: crea su componente en `components/nav/games/`, regístralo en
+`games/index.js` y pon `meta.game` en sus rutas.
+
+Para añadir un juego basta con añadirlo a `public/data/games.json` (y crear
+su vista y su ruta en `src/router/index.js`).
+
+### `services/` y `api/`
+
+`src/services/` es lo que la web consume de fuera: Firebase, los JSON de
+datos, Data Dragon de Riot y las funciones de `/api`.
+
+`api/` son las **funciones serverless de Vercel** (proxy de MetaForge para
+ARC Raiders y Stripe). Tienen que llamarse `api/` porque es la carpeta que
+Vercel convierte en funciones; guardan las claves secretas, así que no pueden
+ir en el navegador.
+
+## Usuarios con Firebase
+
+- `src/services/firebase/app.js`: conexión con Firebase; lee la configuración
+  de las variables `VITE_FIREBASE_*` del `.env`.
+- `src/services/firebase/auth.js`: `register`, `login`, `logout`,
+  `resetPassword`, `onUserChange`.
+- `src/services/firebase/users.js`: perfil en Firestore, colección `users`
+  (un documento por usuario, con el mismo id que su cuenta).
+- `src/composables/useAuth.js`: estado de sesión compartido (usuario, perfil,
+  `isPremium`). Firebase se carga en segundo plano.
+- **Premium:** un usuario es premium si su perfil tiene `is-premium` con al
+  menos un elemento (da igual cuál). Si el campo no existe o la lista está
+  vacía, no lo es (`src/services/userStatus.js`).
+- `firestore.rules`: cada usuario solo lee y edita su perfil y no puede
+  ponerse ni cambiarse `role` ni `is-premium`. Se publican con
+  `firebase deploy --only firestore:rules`.
+
+Usuarios de prueba: `npm run seed:users` crea varias cuentas (Auth +
+perfil). Las credenciales se guardan en `tools/seed/test-users.local.json`,
+que no se sube al repositorio.
 
 ## Estadísticas reales de Riot Games
 
-`index.html` intenta cargar `champion-stats.json` al entrar. Si existe, usa
-esos winrate/pickrate/banrate reales (calculados a partir de partidas de
-Elo alto de EUW); si no existe, se queda con los datos ilustrativos de
-siempre. **La web nunca se rompe por esto.**
+La vista de LoL intenta cargar `/data/champion-stats.json` al entrar. Si
+existe, usa esos winrate/pickrate/banrate reales; si no existe, se queda con
+los datos ilustrativos de siempre. **La web nunca se rompe por esto.**
 
-`champion-stats.json` lo genera y actualiza solo el GitHub Action
-`.github/workflows/update-riot-stats.yml`, cada noche, ejecutando
-`scripts/fetch-riot-stats.mjs`. Para activarlo:
+`public/data/champion-stats.json` lo genera y actualiza solo el GitHub
+Action `.github/workflows/update-riot-stats.yml` (cada 6 horas), ejecutando
+`tools/fetch-riot-stats.mjs`. Para activarlo:
 
 1. Consigue una clave en <https://developer.riotgames.com> (inicia sesión
-   con tu cuenta de Riot). La clave de "Development API Key" de la propia
-   página caduca cada 24h — vale para probar en local, pero para que el
-   GitHub Action funcione solo hace falta pegarla una vez como secreto (ver
-   paso 2); si quieres que no haga falta tocarla nunca, puedes solicitar una
-   **Personal API Key** desde "REGISTER PRODUCT" en el mismo panel (no
-   caduca, aprobación normalmente rápida).
+   con tu cuenta de Riot). La "Development API Key" caduca cada 24h; para no
+   tener que tocarla nunca, solicita una **Personal API Key** desde
+   "REGISTER PRODUCT" en el mismo panel.
 2. En GitHub: **Settings → Secrets and variables → Actions → New repository
    secret**, nombre `RIOT_API_KEY`, pega tu clave.
-3. Listo. El Action corre solo cada noche (cron `17 3 * * *`, hora UTC) y
-   hace commit de `champion-stats.json` si hay cambios. Vercel redespliega
-   automáticamente con cada commit.
+3. Listo. El Action hace commit de `public/data/champion-stats.json` y
+   `data/raw-stats.json.gz` si hay cambios, y Vercel redespliega solo.
 4. Para forzar una ejecución manual: pestaña **Actions** del repo →
    "Actualizar estadísticas de Riot" → **Run workflow**.
-5. Para probarlo en tu máquina antes de automatizarlo:
+5. Para probarlo en tu máquina:
    ```
-   RIOT_API_KEY=RGAPI-tu-clave node scripts/fetch-riot-stats.mjs
+   RIOT_API_KEY=RGAPI-tu-clave npm run stats:riot
    ```
 
 **Qué son realmente estos datos:** una muestra de partidas clasificatorias
-de jugadores Challenger/Grandmaster/Master de EUW, no el 100% de las
-partidas del juego (eso requeriría una "Production Key" de Riot, con
-aprobación previa). Es el mismo enfoque que usan la mayoría de sitios de
-estadísticas no oficiales. Los campeones con poca muestra conservan el dato
-ilustrativo hasta que el Action acumule suficientes partidas suyas.
+de EUW, no el 100% de las partidas del juego (eso requeriría una
+"Production Key" de Riot). Es el mismo enfoque que usan la mayoría de sitios
+de estadísticas no oficiales. Los campeones con poca muestra conservan el
+dato ilustrativo hasta que el Action acumule suficientes partidas suyas.
 
 ### Builds y runas reales
 
-Además de winrate/pickrate/banrate, el script también calcula por campeón:
-objeto inicial, botas, núcleo en el **orden real de compra** y objetos
-situacionales, usando el *Timeline* de cada partida (eventos de compra con
-marca de tiempo — se descuenta automáticamente si el jugador deshizo una
-compra por error de click). También calcula la combinación de runas
-(keystone + árbol principal + árbol secundario) más usada. Los nombres de
-objetos y runas se piden en español (`es_ES`) a Data Dragon, para encajar
-con el resto del sitio.
-
-Esto añade una petición extra a Riot por cada partida analizada (el
-Timeline es un endpoint aparte), así que el script tarda aproximadamente
-**el doble** que si solo calculara winrate/pickrate/banrate — con los
-valores por defecto, cuenta unos 20-25 minutos en vez de ~11.
+Además de winrate/pickrate/banrate, el script calcula por campeón: objeto
+inicial, botas, núcleo en el **orden real de compra** y objetos
+situacionales, usando el *Timeline* de cada partida (se descuenta si el
+jugador deshizo una compra). También calcula la combinación de runas más
+usada. Los nombres se piden en español (`es_ES`) a Data Dragon.
 
 Un campeón solo recibe build real si aparece en al menos 5 partidas de la
-muestra; si no, conserva el build ilustrativo de siempre en esa parte
-concreta (puede pasar que tenga winrate real pero build ilustrativo, o
-build real pero falte alguna categoría puntual como "situacionales" si no
-hubo suficientes compras variadas). Los objetos y la runa principal
-muestran su icono real (vía Data Dragon) en cuanto hay dato real; mientras
-tanto se ve la cajita de color de siempre, sin icono.
+muestra; si no, conserva el build ilustrativo en esa parte concreta.
 
-### Acumulación entre ejecuciones (no se recalcula de cero cada noche)
+### Acumulación entre ejecuciones
 
-El script no empieza de cero cada vez: guarda un archivo interno,
-`riot-stats-state.json` (en la raíz del repo, junto a `champion-stats.json`
-— **debe subirse igual que él**, el Action ya lo hace solo), con las
-partidas ya contabilizadas. Cada noche suma las partidas nuevas que
-encuentra a ese acumulado, así la muestra por campeón crece noche a noche
-dentro del mismo parche — cuantas más noches pasen, más fiables son los
-números.
+El script no empieza de cero cada vez: guarda sus contadores en
+`data/raw-stats.json.gz` (el Action lo sube junto a `champion-stats.json`)
+y en cada ejecución suma las partidas nuevas. Cuando detecta un parche nuevo
+(por el `gameVersion` de las partidas) reinicia el acumulado, porque mezclar
+metas distintos daría estadísticas falsas.
 
-En cuanto el script detecta (mirando el `gameVersion` real de las partidas)
-que ha salido un parche nuevo, reinicia el acumulado automáticamente:
-mezclar partidas de metas distintos daría estadísticas falsas. Así que es
-normal ver que la muestra "se resetea" a un número bajo justo después de
-cada parche, y que vaya subiendo cada noche hasta el siguiente.
+Para forzar un reinicio manual, borra `data/raw-stats.json.gz` del repo y
+vuelve a lanzar el workflow.
 
-Si alguna vez quieres forzar un reinicio manual (por ejemplo, si crees que
-el acumulado se ha corrompido), simplemente borra `riot-stats-state.json`
-del repo y vuelve a lanzar el workflow — empezará de cero sin que tengas
-que tocar nada más.
+## Datos de ARC Raiders
 
-## Opción A — Desplegar con la web de Vercel (sin terminal)
+`tools/build-arc-data.py` regenera `public/data/arc-raiders/*.json` y las
+imágenes de `public/images/arc-raiders/` a partir del
+[Proyecto de datos ARC](https://github.com/RaidTheory/arcraiders-data)
+(licencia MIT). Instrucciones dentro del propio script.
 
-1. Sube esta carpeta a un repositorio de GitHub (crea uno nuevo, arrastra
-   estos 3 archivos y haz commit).
-2. Entra en https://vercel.com y accede con tu cuenta de GitHub.
-3. Pulsa **Add New → Project**, elige el repositorio que acabas de crear.
-4. Framework Preset: **Other** (o "Static"). No hace falta tocar el Build
-   Command ni el Output Directory — déjalos vacíos.
-5. Pulsa **Deploy**. En menos de un minuto tendrás una URL tipo
-   `grietameta.vercel.app`.
+## Despliegue en Vercel
 
-## Opción B — Desplegar con la CLI de Vercel (más rápido)
+### Preview con Supabase
 
-```bash
-npm install -g vercel
-cd grietameta-vercel
-vercel login
-vercel        # despliegue de prueba (preview)
-vercel --prod # despliegue definitivo a producción
-```
+1. En local, usa `.env.production.local` para el catálogo. En Vercel configura
+   **Preview** con `VITE_DATOS=supabase`, `VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_PUBLISHABLE_KEY` y la configuración web `VITE_FIREBASE_*`
+   de `.env.example`. Firebase sigue gestionando cuentas y progreso. No pongas
+   credenciales administrativas en variables VITE ni habilites pagos reales.
+2. Ejecuta `npm run build:preview`. Comprueba todos los contenidos y versiones
+   de `catalogo_juegos` y compila sin publicar. Revisa la SPA con `npm run preview`.
+   Las funciones de api/ necesitan una prueba adicional en Vercel.
+3. Confirma el proyecto que sirve el dominio en el equipo llama-sho. Hay varios
+   proyectos conectados al mismo repositorio. Usa `vercel link --team llama-sho --project NOMBRE_CONFIRMADO`
+   una sola vez. Comprueba el destino en `.vercel/project.json`.
+4. Ejecuta `vercel deploy --target=preview --scope llama-sho`. El prebuild
+   repite la verificación cuando VERCEL_ENV vale preview. Comprueba las rutas
+   directas, las funciones y el inicio de sesión antes de considerar producción.
 
-La CLI detecta que es un sitio estático automáticamente; no pide más
-configuración.
+El esquema está en `supabase/migrations/`. Cuando cambien los JSON, sincroniza
+el catálogo antes de la preview. El proceso de Riot aún publica en Firestore.
 
-## Conectar un dominio propio
+### Comprobación del índice
 
-En el panel del proyecto en Vercel: **Settings → Domains → Add**, escribe
-tu dominio (ej. `grietameta.com`) y sigue las instrucciones para apuntar
-los DNS (Vercel te da los registros A / CNAME exactos). Esto es lo que
-necesitarás como "dominio real" para que Google AdSense apruebe el sitio.
+Antes de publicar, ejecuta `npm run build` y `npm run check:catalogo` desde
+la raíz. El segundo comando valida los JSON y compara sus versiones con el índice
+del proveedor elegido como visitante, sin escribir ni usar una cuenta de servicio.
+Usa las variables VITE del entorno de producción local. Confirma que el proyecto
+coincide con el configurado en Vercel. Un 403 requiere revisar la lectura de
+`datos/_indice` y las reglas activas antes de publicar. La comprobación no
+descarga cada documento ni valida sus permisos individuales.
+Para validar únicamente los JSON sin red usa `npm run check:catalogo -- --local`.
 
-## Antes de pedir la revisión de AdSense
+`vercel.json` ya indica que es un proyecto Vite (`npm run build`, salida en
+`dist/`), redirige las URLs antiguas (`/juegos`, `/index.html`,
+`/privacidad.html`…) y envía el resto de rutas a la SPA.
 
-- [ ] Sustituir `ca-pub-0000000000000000` (5 apariciones en `index.html`)
-      por tu Publisher ID real de AdSense.
-- [ ] Sustituir los `data-ad-slot` (`0000000000`, `0000000001`,
-      `0000000002`) por los IDs de tus bloques de anuncio reales.
-- [ ] Tener el dominio ya desplegado y accesible públicamente (no vale
-      una URL de preview que caduque).
-- [ ] Añadir una página de política de privacidad (AdSense la exige).
+- **Con GitHub:** cada `git push` a la rama principal redespliega solo.
+- **Con la CLI:** `npm install -g vercel`, `vercel` (preview) y
+  `vercel --prod` (producción).
 
-## Actualizar el sitio tras el primer despliegue
+Para un dominio propio: **Settings → Domains → Add** en el panel del
+proyecto en Vercel.
 
-Cualquier cambio en `index.html` se publica solo con:
+## AdSense
 
-```bash
-vercel --prod
-```
-
-o, si lo conectaste a GitHub, simplemente haciendo `git push` — Vercel
-vuelve a desplegar automáticamente en cada commit a la rama principal.
+El script de AdSense se carga una vez en `index.html` para todo el sitio.
+Los bloques de anuncio están en `src/views/LolView.vue` (`data-ad-slot`).

@@ -1,11 +1,33 @@
 {
   "name": "grietameta",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "prebuild": "node tools/check-catalogo.mjs --vercel-preview",
+    "build:preview": "node tools/check-catalogo.mjs --preview && vite build",
+    "build": "vite build",
+    "check:catalogo": "node tools/check-catalogo.mjs",
+    "preview": "vite preview",
+    "stats:riot": "node tools/fetch-riot-stats.mjs",
+    "seed:users": "node --env-file=.env tools/seed-firebase-users.mjs",
+    "datos:subir": "node --env-file-if-exists=.env tools/subir-datos.mjs"
+  },
   "dependencies": {
     "@vercel/kv": "^3.0.0",
+    "animejs": "^4.5.0",
+    "firebase": "^13.1.0",
     "jsdom": "^30.1.1",
-    "stripe": "^17.0.0"
+    "stripe": "^17.0.0",
+    "vue": "^3.5.44",
+    "vue-i18n": "^11.4.2",
+    "vue-router": "^5.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.10",
+    "firebase-admin": "^13.10.0",
+    "postcss-prefix-selector": "^2.2.1",
+    "vite": "^8.3.5"
   }
 }

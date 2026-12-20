@@ -1,0 +1,485 @@
+/* Nav central (components/nav/SiteNav.vue) y barras de cada juego
+   (components/nav/games/*). Va aparte, sin "scoped", para que las barras de
+   los juegos usen las mismas clases: .slink, .dd, .mega, .mc.
+   Diseño: nav y .sub de models/paginas/{Main,Lol,Arc,Zelda}.dc.html. */
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(7, 9, 13, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ---- barra principal ---- */
+.site-nav .bar-in {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 24px;
+  height: 72px;
+}
+.site-nav .brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--ink);
+  justify-self: start;
+}
+.site-nav .brand:hover {
+  color: var(--ink);
+}
+.site-nav .brand-name,
+.gm-brand-name {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+}
+.site-nav .brand-name span,
+.gm-brand-name span {
+  color: var(--gm-gold);
+}
+.site-nav .search-slot {
+  min-width: 0;
+  width: 100%;
+  max-width: 520px;
+  justify-self: center;
+}
+.site-nav .bar-in .game-search input {
+  height: 40px;
+}
+
+/* ---- menú global «Juegos» (components/nav/GamesMenu.vue) ---- */
+.site-nav .nav-l {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-self: start;
+  min-width: 0;
+}
+.site-nav .gdd {
+  position: relative;
+}
+.site-nav .gdd-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #D8DCE3;
+  font: 600 13.5px/1 var(--font-body);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.site-nav .gdd-b .chev {
+  transition: transform 0.25s;
+}
+.site-nav .gdd:hover .gdd-b,
+.site-nav .gdd:focus-within .gdd-b {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.site-nav .gdd:hover .gdd-b .chev,
+.site-nav .gdd:focus-within .gdd-b .chev {
+  transform: rotate(180deg);
+}
+.site-nav .gmenu {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: -10px;
+  z-index: 80;
+  width: 760px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  border-radius: 20px;
+  background: #0E121A;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.95);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.25s var(--ease-out), visibility 0.2s;
+}
+.site-nav .gmenu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
+}
+.site-nav .gdd:hover .gmenu,
+.site-nav .gdd:focus-within .gmenu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.site-nav.menus-closed .gdd .gmenu {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+}
+.gm-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 4px 12px;
+  font: 600 11px/1 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7C8696;
+}
+.gm-h b {
+  font: 700 16px/1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+.gm-g {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.gm-t {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 96px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  text-decoration: none;
+  color: #F3F1EC;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s var(--ease-out), border-color 0.25s;
+}
+.gm-t img.bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  filter: saturate(0.9) brightness(0.6);
+  transition: transform 0.6s, filter 0.4s;
+}
+.gm-t::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(7, 9, 13, 0.05), rgba(7, 9, 13, 0.88));
+}
+.gm-t:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  border-color: var(--ga);
+}
+.gm-t:hover img.bg {
+  transform: scale(1.08);
+  filter: saturate(1.1) brightness(0.8);
+}
+.gm-t b {
+  font: 700 15px/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.gm-t small {
+  font-size: 11.5px;
+  color: #C2C8D0;
+}
+.gm-t .st {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font: 700 11px/1.3 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(7, 9, 13, 0.7);
+  color: var(--ga);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.gm-t.off {
+  cursor: default;
+}
+.gm-t.off:hover {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.gm-t.pkt {
+  background: radial-gradient(120% 120% at 100% 0%, #FFCB3D 0%, #FF7A59 38%, #5B6CFF 78%, #2A2F6B 100%);
+}
+.gm-t.pkt img.mon {
+  position: absolute;
+  right: -6px;
+  top: -10px;
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  z-index: -1;
+  transition: transform 0.5s;
+}
+.gm-t.pkt:hover img.mon {
+  transform: scale(1.1) rotate(-6deg);
+}
+.gm-f {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 4px 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12.5px;
+  color: #8F98A5;
+}
+.gm-f a {
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--gm-gold);
+}
+
+/* ---- barra del juego ---- */
+.site-nav .sub {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(13, 16, 23, 0.6);
+}
+.site-nav .sub-in {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--subnav-h);
+}
+.site-nav .gchip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-right: 16px;
+  margin-right: 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.site-nav .gchip img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.site-nav .slink {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--subnav-h);
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #A0A8B4;
+  text-decoration: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.site-nav .slink:hover,
+.site-nav .slink.on {
+  color: var(--ink);
+}
+.site-nav .slink.on::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sub-underline, var(--accent));
+}
+
+/* Desplegables (mega-menús) */
+.site-nav .dd {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--subnav-h);
+}
+.site-nav .dd > .slink svg {
+  transition: transform 0.25s;
+}
+.site-nav .dd:hover > .slink,
+.site-nav .dd:focus-within > .slink {
+  color: var(--ink);
+}
+.site-nav .dd:hover > .slink svg,
+.site-nav .dd:focus-within > .slink svg {
+  transform: rotate(180deg);
+}
+.site-nav .mega {
+  position: absolute;
+  top: 100%;
+  left: -12px;
+  z-index: 60;
+  width: 640px;
+  max-width: calc(100vw - 32px);
+  padding: 18px;
+  border-radius: 18px;
+  background: #0F131B;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.95);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.25s var(--ease-out), visibility 0.2s;
+}
+.site-nav .dd:hover .mega,
+.site-nav .dd:focus-within .mega {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.site-nav.menus-closed .dd .mega {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+}
+.site-nav .mega-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.site-nav .mega-h b {
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+.site-nav .mega-f {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+.site-nav .mega-f a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Variantes por juego (data-zone en .app-shell) */
+[data-zone="lol"] .site-nav {
+  --sub-underline: linear-gradient(90deg, #C8AA6E, #0AC8B9);
+}
+[data-zone="arc"] .site-nav .sub {
+  border-top-color: rgba(242, 235, 221, 0.06);
+  background: rgba(20, 18, 25, 0.75);
+}
+[data-zone="arc"] .site-nav .gchip {
+  border-right-color: rgba(242, 235, 221, 0.1);
+  color: #F2EBDD;
+  font-family: var(--font-arc);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+[data-zone="arc"] .site-nav .gchip img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+[data-zone="arc"] .site-nav .slink {
+  color: #ABA49A;
+}
+[data-zone="arc"] .site-nav .slink:hover,
+[data-zone="arc"] .site-nav .slink.on {
+  color: #F2EBDD;
+}
+[data-zone="arc"] .site-nav .slink.on::after {
+  height: 3px;
+  border-radius: 0;
+  background: linear-gradient(90deg, #E5372B 0 20%, #F28A1E 20% 40%, #F5C02A 40% 60%, #2FB45A 60% 80%, #3BC9E8 80%);
+}
+[data-zone="zelda"] .site-nav .sub {
+  border-top-color: rgba(127, 235, 203, 0.07);
+  background: rgba(8, 22, 20, 0.7);
+}
+[data-zone="zelda"] .site-nav .gchip {
+  border-right-color: rgba(127, 235, 203, 0.14);
+  color: #E6EEEA;
+  font-family: var(--font-zelda);
+  font-weight: 700;
+}
+[data-zone="zelda"] .site-nav .gchip img {
+  width: 40px;
+  height: 30px;
+}
+[data-zone="zelda"] .site-nav .slink {
+  color: #A4B9B2;
+}
+[data-zone="zelda"] .site-nav .slink:hover,
+[data-zone="zelda"] .site-nav .slink.on {
+  color: #E6EEEA;
+}
+[data-zone="zelda"] .site-nav .slink.on::after {
+  background: #4FE0B6;
+  box-shadow: 0 0 12px rgba(79, 224, 182, 0.8);
+}
+
+@media (min-width: 861px) and (max-width: 975px) {
+  .site-nav .bar-in { gap: 12px; }
+  .site-nav .brand-name { display: none; }
+}
+@media (max-width: 860px) {
+  .site-nav .gdd {
+    display: none;
+  }
+  .site-nav .bar-in {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 64px auto;
+    height: auto;
+    row-gap: 0;
+    padding-bottom: 12px;
+  }
+  .site-nav .search-slot {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  /* En móvil la barra del juego se desliza en horizontal y los mega-menús
+     no caben: se navega con los enlaces. En escritorio no hay overflow,
+     para que los mega-menús no se recorten. */
+  .site-nav .sub-in {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-nav .sub-in::-webkit-scrollbar {
+    display: none;
+  }
+  .site-nav .mega {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .site-nav .brand-name {
+    display: none;
+  }
+}
