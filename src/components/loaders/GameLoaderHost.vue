@@ -2,10 +2,10 @@
   <!-- Pantalla de carga al entrar en un juego. Sale nada más pulsar el enlace
        (antes de que llegue el código de la página), bloquea la interacción y
        se va cuando la página, sus datos y las imágenes de la primera pantalla
-       están listos. Cada juego tiene su pantalla en esta carpeta; todas son
-       SVG y CSS, sin imágenes, y se importan bajo demanda. -->
+       están listos. Cada juego tiene su pantalla en esta carpeta; se importan bajo demanda. -->
   <div v-if="game" class="gl-host" :class="{ out: leaving }" role="status" aria-live="polite" :aria-label="`Cargando ${label}`" @transitionend.self="onFaded">
     <component :is="LOADERS[game]" />
+    <button v-if="game==='cod-zombis' && skipIntro" class="skip-intro" @click="skipIntro()">Saltar intro</button>
     <span class="gl-static">Cargando {{ label }}…</span>
   </div>
 </template>
@@ -23,12 +23,13 @@ const importers = {
   pokemon: () => import("./PokemonLoader.vue"),
   "assassins-creed": () => import("./AcLoader.vue"),
   "cod-zombis": () => import("./CodLoader.vue"),
-  ark: () => import("./ArkLoader.vue"),
+  ark: () => import("./ArkMapsLoader.vue"),
 };
 const LOADERS = Object.fromEntries(Object.entries(importers).map(([k, f]) => [k, defineAsyncComponent(f)]));
 
 const router = useRouter();
 const game = ref(null);
+const skipIntro=ref(null);
 const leaving = ref(false);
 const label = ref("");
 let current;
@@ -38,6 +39,7 @@ let startedAt;
 
 function clear() {
   clearTimeout(fadeTimer);
+  skipIntro.value?.();
   current?.abort();
   current = null;
   target = null;
@@ -63,8 +65,18 @@ const removeAfter = router.afterEach(async (to, from, failure) => {
   if (failure) return clear();
   const ticket = current;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const minimum = reduced ? 0 : Math.max(0, 1100 - (performance.now() - startedAt));
-  await Promise.all([awaitScreen(ticket.signal), new Promise((resolve) => setTimeout(resolve, minimum))]);
+  const cinematic = game.value==='cod-zombis' && !reduced;
+  const minimum = reduced ? 0 : Math.max(0,(cinematic ? 3950 : 1100) - (performance.now()-startedAt));
+  const intro = new Promise(resolve => {
+    const finish = () => {
+      clearTimeout(timer);
+      if (skipIntro.value === finish) skipIntro.value=null;
+      resolve();
+    };
+    const timer=setTimeout(finish,minimum);
+    if(cinematic) skipIntro.value=finish;
+  });
+  await Promise.all([awaitScreen(ticket.signal), intro]);
   if (ticket !== current) return;
   if (reduced) return clear();
   leaving.value = true;
@@ -85,6 +97,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
+.skip-intro{position:absolute;right:5%;bottom:5%;color:#e9dfcd;background:#121314;border:1px solid #736556;padding:10px 16px;cursor:pointer}
 .gl-host {
   position: fixed;
   inset: 0;

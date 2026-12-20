@@ -7,7 +7,7 @@
    ficha y volver. */
 
 import { computed, reactive, shallowRef } from "vue";
-import { loadChampionStats, normalizeBuild, illustrativeStats } from "@/services/riotStats";
+import { loadChampionStats, normalizeBuild } from "@/services/riotStats";
 import {
   getDdragonVersion,
   knownDdragonVersion,
@@ -72,7 +72,7 @@ function load() {
 // Estadísticas crudas de un campeón en un rango ({ winrate, pickrate, banrate, games }) o null.
 function rawStats(c, rank) {
   const data = stats.value;
-  if (!state.real) return state.status === "ready" ? illustrativeStats(c.name, rank) : null;
+  if (!state.real) return null;
   if (rank === "ALL") return data.champions[c.id] || null;
   return data.ranks?.[rank]?.champions?.[c.id] || null;
 }

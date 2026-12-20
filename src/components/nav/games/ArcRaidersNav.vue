@@ -1,9 +1,9 @@
 <template>
-  <RouterLink class="slink arc-link" :class="{ on: route.name === 'arc' }" :to="{ name: 'arc' }">Inicio</RouterLink>
+  <RouterLink class="slink arc-link" :class="{ on: route.name === 'arc' }" :to="{ name: 'arc' }">{{ $t("gnav.home") }}</RouterLink>
 
   <div ref="mapMenu" class="arc-dropdown" :data-open="menu === 'maps'" @mouseenter="hover('maps')" @mouseleave="leave('maps')">
     <button class="slink arc-link" :class="{ on: route.name === 'arc-map' }" type="button" :aria-expanded="menu === 'maps'" aria-controls="arc-nav-map-list" @click="toggle('maps')">
-      Mapas
+      {{ $t("gnav.maps") }}
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
     <div id="arc-nav-map-list" v-show="menu === 'maps'" class="arc-mega arc-maps">
@@ -13,24 +13,24 @@
           <b>{{ m.name }}</b><span>{{ m.meta || m.sub }}</span>
         </RouterLink>
         <div class="mm-f">
-          <span>Mapas con misiones y enemigos de cada zona</span>
-          <RouterLink :to="{ name: 'arc-map', params: { mapa: '' } }" @click="menu = ''">Todos los mapas →</RouterLink>
+          <span>{{ $t("gnav.arc.mapsFoot") }}</span>
+          <RouterLink :to="{ name: 'arc-map', params: { mapa: '' } }" @click="menu = ''">{{ $t("gnav.arc.allMaps") }}</RouterLink>
         </div>
       </div>
     </div>
   </div>
 
-  <RouterLink v-for="link in links" :key="link.name" class="slink arc-link" :class="{ on: route.name === link.name }" :to="{ name: link.name }">{{ link.label }}</RouterLink>
+  <RouterLink v-for="link in links" :key="link.name" class="slink arc-link" :class="{ on: route.name === link.name }" :to="{ name: link.name }">{{ $t(link.label) }}</RouterLink>
 
   <div ref="guideMenu" class="arc-dropdown" :data-open="menu === 'guides'" @mouseenter="hover('guides')" @mouseleave="leave('guides')">
     <button class="slink arc-link" type="button" :aria-expanded="menu === 'guides'" aria-controls="arc-nav-guide-list" @click="toggle('guides')">
-      Guías
+      {{ $t("gnav.guides") }}
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
     <div id="arc-nav-guide-list" v-show="menu === 'guides'" class="arc-mega arc-guides">
       <div class="gl">
         <RouterLink v-for="g in guides" :key="g.name" class="gi" :to="{ name: g.name }" @click="menu = ''">
-          <b>{{ g.title }}</b><span>{{ g.text }}</span>
+          <b>{{ $t(g.key + ".title") }}</b><span>{{ $t(g.key + ".text") }}</span>
         </RouterLink>
       </div>
     </div>
@@ -55,15 +55,15 @@ const enemiesJson = ref(null);
 const maps = computed(() => summarizeMaps(questsJson.value, enemiesJson.value));
 
 const links = [
-  { name: "arc-items", label: "Objetos y reciclaje" },
-  { name: "arc-quests", label: "Misiones" },
-  { name: "arc-enemies", label: "Enemigos" },
+  { name: "arc-items", label: "gnav.arc.items" },
+  { name: "arc-quests", label: "gnav.arc.quests" },
+  { name: "arc-enemies", label: "gnav.arc.enemies" },
 ];
 const guides = [
-  { name: "arc-items", title: "Qué guardar, reciclar o vender", text: "Decide qué hacer con cada objeto al volver" },
-  { name: "arc-quests", title: "Misiones por comerciante", text: "Shani, Celeste, Tian Wen, Apollo y Lance" },
-  { name: "arc-enemies", title: "Puntos débiles de cada ARC", text: "Dónde disparar y qué blindaje tienen" },
-  { name: "arc-map", title: "Guía por mapas", text: "Misiones y enemigos de cada zona" },
+  { name: "arc-items", key: "gnav.arc.g1" },
+  { name: "arc-quests", key: "gnav.arc.g2" },
+  { name: "arc-enemies", key: "gnav.arc.g3" },
+  { name: "arc-map", key: "gnav.arc.g4" },
 ];
 
 const group = (id) => id === "maps" ? mapMenu.value : guideMenu.value;

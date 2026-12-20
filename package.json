@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node tools/check-catalogo.mjs --vercel-preview",
+    "build:preview": "node tools/check-catalogo.mjs --preview && vite build",
     "build": "vite build",
+    "check:catalogo": "node tools/check-catalogo.mjs",
     "preview": "vite preview",
     "stats:riot": "node tools/fetch-riot-stats.mjs",
     "seed:users": "node --env-file=.env tools/seed-firebase-users.mjs",
@@ -18,6 +21,7 @@
     "jsdom": "^30.1.1",
     "stripe": "^17.0.0",
     "vue": "^3.5.44",
+    "vue-i18n": "^11.4.2",
     "vue-router": "^5.4.0"
   },
   "devDependencies": {

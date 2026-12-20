@@ -12,6 +12,8 @@
 </template>
 
 <script setup>
+import { watch } from "vue";
+import { useRoute } from "vue-router";
 import CodPage from "@/components/cod-zombis/CodPage.vue";
 import CodHero from "@/components/cod-zombis/CodHero.vue";
 import CodGameCards from "@/components/cod-zombis/CodGameCards.vue";
@@ -25,5 +27,12 @@ import { useSpoilers } from "@/components/cod-zombis/spoilers.js";
 
 // Mapas, saga, personajes y tripulaciones: un solo JSON que se pide al entrar.
 const saga = useGameData("/data/cod-zombis/saga.json");
+const route = useRoute();
+// Las tarjetas del buscador desplazan las secciones inferiores al llegar los datos.
+watch(() => saga.status, status => {
+  if (status === "ready" && ["#historia", "#clave", "#personajes", "#basico"].includes(route.hash)) {
+    document.getElementById(route.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }
+}, { flush: "post" });
 const spoilers = useSpoilers();
 </script>

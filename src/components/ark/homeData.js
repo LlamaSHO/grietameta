@@ -18,16 +18,16 @@ export const featured = [
 ];
 
 export const maps = [
-  {"name":"The Island","description":"El mapa original: selva, nieve y tres cuevas de artefactos","position":"0.0% 0%"},
-  {"name":"The Center","description":"Una isla flotante con un mundo bajo tierra","position":"33.333% 0%"},
-  {"name":"Scorched Earth","description":"Desierto abrasador con wyverns y tormentas","position":"66.667% 0%"},
-  {"name":"Ragnarok","description":"Volcán, castillos y la mayor de las comunidades","position":"100.0% 0%"},
-  {"name":"Aberration","description":"Un ARK roto: cavernas luminosas y radiación","position":"0.0% 50%"},
-  {"name":"Extinction","description":"La Tierra en ruinas tras la corrupción","position":"33.333% 50%"},
-  {"name":"Valguero","description":"Cañones profundos y la Zona Profunda","position":"66.667% 50%"},
-  {"name":"Genesis: Part 1","description":"Una simulación con cinco biomas y misiones","position":"100.0% 50%"},
-  {"name":"Crystal Isles","description":"Islas de cristal y wyverns de cristal","position":"0.0% 100%"},
-  {"name":"Genesis: Part 2","description":"La nave colonia Rockwell y el final","position":"33.333% 100%"},
-  {"name":"Lost Island","description":"Selva enorme con Dinopithecus y Amargasaurus","position":"66.667% 100%"},
-  {"name":"Fjordur","description":"Fiordos nórdicos y cuatro reinos","position":"100.0% 100%"},
+  {"name":"The Island","file":"The_Island_Topographic_Map.jpg","description":"El mapa original: selva, nieve y tres cuevas de artefactos","position":"0.0% 0%"},
+  {"name":"The Center","file":"The_Center_Topographic_Map.jpg","description":"Una isla flotante con un mundo bajo tierra","position":"33.333% 0%"},
+  {"name":"Scorched Earth","file":"Scorched_Earth_Topographic_Map.jpg","description":"Desierto abrasador con wyverns y tormentas","position":"66.667% 0%"},
+  {"name":"Ragnarok","file":"Ragnarok_Ocean_Topographic_Map.jpg","description":"Volcán, castillos y la mayor de las comunidades","position":"100.0% 0%"},
+  {"name":"Aberration","file":"Aberration_Topographic_Map.jpg","description":"Un ARK roto: cavernas luminosas y radiación","position":"0.0% 50%"},
+  {"name":"Extinction","file":"Extinction_Topographic_Map.jpg","description":"La Tierra en ruinas tras la corrupción","position":"33.333% 50%"},
+  {"name":"Valguero","file":"Valguero_Topographic_Map.jpg","description":"Cañones profundos y la Zona Profunda","position":"66.667% 50%"},
+  {"name":"Genesis: Part 1","file":"Genesis_Part_1_Topographic_Map.jpg","description":"Una simulación con cinco biomas y misiones","position":"100.0% 50%"},
+  {"name":"Crystal Isles","file":"Crystal_Isles_Topographic_Map.jpg","description":"Islas de cristal y wyverns de cristal","position":"0.0% 100%"},
+  {"name":"Genesis: Part 2","file":"Genesis_Part_2_Map.jpg","description":"La nave colonia Rockwell y el final","position":"33.333% 100%"},
+  {"name":"Lost Island","file":"Lost_Island_Map.jpg","description":"Selva enorme con Dinopithecus y Amargasaurus","position":"66.667% 100%"},
+  {"name":"Fjordur","file":"Fjordur_Map.jpg","description":"Fiordos nórdicos y cuatro reinos","position":"100.0% 100%"},
 ];

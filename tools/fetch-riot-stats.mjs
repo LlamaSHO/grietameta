@@ -90,6 +90,8 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { gzipSync, gunzipSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { recordLanes, publishLanes, openings, recordSetup, mostPlayed } from "./riot-lanes.mjs";
+import { recordRoute, publishRoutes } from "./riot-routes.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = path.join(__dirname, "..", "datos", "champion-stats.json");
@@ -448,10 +450,11 @@ async function fetchDdragonJson(file) {
 async function loadStaticData() {
   await resolveDdragonVersion();
   console.log("Descargando catálogo de objetos, runas y campeones (Data Dragon)…");
-  const [itemJson, runesJson, championJson] = await Promise.all([
+  const [itemJson, runesJson, championJson, summonersJson] = await Promise.all([
     fetchDdragonJson("item.json"),
     fetchDdragonJson("runesReforged.json"),
     fetchDdragonJson("champion.json"),
+    fetchDdragonJson("summoner.json").catch(() => null),
   ]);
 
   // items[id] -> { name, isBoots, isBuildEnd, excluded }
@@ -495,7 +498,10 @@ async function loadStaticData() {
     championKeyToRiotName[String(champ.key)] = champ.id;
   }
 
-  return { items, runeNames, runeIcons, treeNames, championKeyToRiotName };
+  const spells = Object.fromEntries(Object.values(summonersJson?.data || {}).map(s => [
+    s.key, { name:s.name, file:s.image?.full }
+  ]));
+  return { items, runeNames, runeIcons, treeNames, championKeyToRiotName, spells };
 }
 
 /* ------------------------------------------------------------------------ *
@@ -579,6 +585,12 @@ function recordBuild(buildStats, siteId, purchases, perks, staticData) {
   const keystoneId = primary?.selections?.[0]?.perk;
   if (keystoneId && primary && secondary) {
     const comboKey = `${keystoneId}|${primary.style}|${secondary.style}`;
+    const page = [...primary.selections, ...(secondary.selections || [])].map(s => s.perk);
+    if (page.length === 6 && page.every(Number.isInteger)) {
+      const counts = (b.pages ??= {})[comboKey] ??= {};
+      const key = page.join(',');
+      counts[key] = (counts[key] || 0) + 1;
+    }
     b.runeComboCounts[comboKey] = (b.runeComboCounts[comboKey] || 0) + 1;
   }
 }
@@ -623,6 +635,7 @@ function finalizeBuild(buildStats, siteId, staticData) {
   if (topRuneCombo) {
     const [keystoneId, primaryTreeId, secondaryTreeId] = topRuneCombo[0].split("|");
     runes = {
+      ids: mostPlayed(stats.pages?.[topRuneCombo[0]], MIN_GAMES_FOR_BUILD)?.key.split(',').map(Number),
       keystone: staticData.runeNames[keystoneId] || null,
       keystoneIcon: staticData.runeIcons[keystoneId] || null,
       primaryTree: staticData.treeNames[primaryTreeId] || null,
@@ -630,8 +643,13 @@ function finalizeBuild(buildStats, siteId, staticData) {
     };
   }
 
+  const combo = mostPlayed(stats.spells, MIN_GAMES_FOR_BUILD);
+  const picks = combo?.key.split('/').map(id => staticData.spells[id]);
   return {
+    opening: mostPlayed(stats.starts, MIN_GAMES_FOR_BUILD),
+    summoners: picks?.every(s => s?.file) ? { ...combo, picks } : null,
     sampleGames: stats.games,
+    routes: publishRoutes(stats.routes, staticData.items),
     starter,
     boots,
     core: coreIds.map(itemRef).filter(Boolean),
@@ -672,6 +690,7 @@ async function analyzeMatch(matchId, bucket, state, staticData, counters) {
 
   patchData.matches++;
   bucketData.matches++;
+  recordLanes(bucketData, match.info, riotChampionNameToSiteId);
 
   for (const participant of match.info.participants || []) {
     const siteId = riotChampionNameToSiteId(participant.championName);
@@ -689,10 +708,13 @@ async function analyzeMatch(matchId, bucket, state, staticData, counters) {
 
   if (timeline?.info?.frames) {
     const purchasesByParticipant = extractPurchases(timeline);
+    const sequences = openings(timeline.info.frames);
     for (const participant of match.info.participants || []) {
       const siteId = riotChampionNameToSiteId(participant.championName);
       const purchases = purchasesByParticipant[participant.participantId] || [];
       recordBuild(patchData.builds, siteId, purchases, participant.perks, staticData);
+      recordSetup(patchData.builds[siteId], participant, sequences[participant.participantId]);
+      recordRoute(patchData.builds[siteId], participant, purchases, staticData.items);
     }
     counters.withTimeline++;
   } else if (wantTimeline) {
@@ -809,8 +831,7 @@ async function main() {
   const window = { start: windowStart, end: nowSec, startedAt };
   console.log(`Ventana de partidas: últimas ${((nowSec - windowStart) / 3600).toFixed(1)} h · presupuesto ${RUN_BUDGET_MINUTES} min.`);
 
-  // Si Riot no responde (clave caducada, caída...), no se aborta: se publica
-  // igualmente con lo ya acumulado y se avisa con un aviso amarillo.
+  // Conservar lo ya acumulado si Riot interrumpe la recogida.
   let analyzed = 0;
   let interrupted = null;
   try {
@@ -821,7 +842,7 @@ async function main() {
     ({ analyzed, interrupted } = await collect(state, knownIds, staticData, playersByBucket, window, deadline));
   } catch (err) {
     interrupted = err.message;
-    console.log(`::warning::No se pudieron descargar partidas nuevas (${err.message}). Se publica con lo ya acumulado.`);
+    console.log(`::warning::No se pudieron descargar partidas nuevas (${err.message}).`);
   }
 
   // Si la ejecución no se interrumpió, la siguiente empieza donde acaba esta.
@@ -834,6 +855,16 @@ async function main() {
   }
 
   const patchData = state.patches[published.patch];
+  if (!analyzed && interrupted) throw new Error("Recogida interrumpida sin partidas nuevas. Se conserva la publicación anterior.");
+  const previous = await readFile(OUTPUT_PATH, "utf8").then(JSON.parse).catch(err => {
+    if (err.code !== "ENOENT") throw err;
+    return null;
+  });
+  if (previous?.patch === published.patch && previous.totalGamesSample >= patchData.matches) {
+    console.log("Sin datos nuevos del parche publicado. Se mantienen sus cifras y su fecha.");
+    return;
+  }
+  const reports = publishLanes(patchData.buckets, published.patch);
 
   // Solo se publican campeones con muestra suficiente. Pickrate = % de
   // partidas de la muestra en las que aparece el campeón; baneo = % de
@@ -846,7 +877,7 @@ async function main() {
     if (s.games < MIN_GAMES_FOR_STATS) { belowThreshold++; continue; }
     const build = finalizeBuild(patchData.builds, siteId, staticData);
     if (build) withBuild++;
-    champions[siteId] = { ...championEntry(s, patchData.matches), build };
+    champions[siteId] = { ...championEntry(s, patchData.matches), build, history: reports[siteId] };
   }
 
   // Estadísticas por grupo de rango (sin builds, para que el archivo pese poco).

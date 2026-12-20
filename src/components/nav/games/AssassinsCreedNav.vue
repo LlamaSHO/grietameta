@@ -9,10 +9,11 @@ const group = ref(null);
 const trigger = ref(null);
 const unity = "/assassins-creed/unity";
 const sections = [
-  ["mapa", "Mapa de París", "22 barrios, lugares y memorias"],
-  ["historia", "Historia paso a paso", "Prólogo y 12 secuencias"],
-  ["actividades", "Actividades y coleccionables", "Enigmas, cofres, cooperativo…"],
-  ["personajes", "Personajes y datos", "Quién es quién, sin spoilers"],
+  // Títulos y textos en src/i18n (gnav.ac.<id>).
+  "mapa",
+  "historia",
+  "actividades",
+  "personajes",
 ];
 
 watch(() => route.fullPath, () => { open.value = false; });
@@ -32,20 +33,20 @@ function escape() {
 </script>
 
 <template>
-  <RouterLink class="slink ac-saga-nav" exact-active-class="on" to="/assassins-creed">La saga</RouterLink>
+  <RouterLink class="slink ac-saga-nav" exact-active-class="on" to="/assassins-creed">{{ $t("gnav.ac.saga") }}</RouterLink>
   <div ref="group" class="ac-nav-unity" @keydown.escape.stop="escape">
-    <RouterLink class="slink" :class="{ on: route.path === unity }" :to="unity">Guía de Unity</RouterLink>
-    <button ref="trigger" class="ac-nav-toggle" type="button" aria-label="Secciones de Unity" :aria-expanded="open" aria-controls="ac-nav-sections" @click="open = !open">
+    <RouterLink class="slink" :class="{ on: route.path === unity }" :to="unity">{{ $t("gnav.ac.unity") }}</RouterLink>
+    <button ref="trigger" class="ac-nav-toggle" type="button" :aria-label="$t('gnav.ac.unitySections')" :aria-expanded="open" aria-controls="ac-nav-sections" @click="open = !open">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
     </button>
     <div v-show="open" id="ac-nav-sections" class="ac-nav-menu">
-      <RouterLink v-for="[id, title, description] in sections" :key="id" :to="{ path: unity, hash: '#' + id }" @click="open = false">
-        <b>{{ title }}</b><small>{{ description }}</small>
+      <RouterLink v-for="id in sections" :key="id" :to="{ path: unity, hash: '#' + id }" @click="open = false">
+        <b>{{ $t(`gnav.ac.${id}.title`) }}</b><small>{{ $t(`gnav.ac.${id}.text`) }}</small>
       </RouterLink>
-      <RouterLink class="ac-nav-mobile" to="/assassins-creed#empezar" @click="open = false">Por dónde empezar</RouterLink>
-      <RouterLink class="ac-nav-mobile" to="/assassins-creed#novedades" @click="open = false">Novedades</RouterLink>
+      <RouterLink class="ac-nav-mobile" to="/assassins-creed#empezar" @click="open = false">{{ $t("gnav.ac.start") }}</RouterLink>
+      <RouterLink class="ac-nav-mobile" to="/assassins-creed#novedades" @click="open = false">{{ $t("gnav.ac.news") }}</RouterLink>
     </div>
   </div>
-  <RouterLink class="slink ac-nav-desktop" to="/assassins-creed#empezar">Por dónde empezar</RouterLink>
-  <RouterLink class="slink ac-nav-desktop" to="/assassins-creed#novedades">Novedades</RouterLink>
+  <RouterLink class="slink ac-nav-desktop" to="/assassins-creed#empezar">{{ $t("gnav.ac.start") }}</RouterLink>
+  <RouterLink class="slink ac-nav-desktop" to="/assassins-creed#novedades">{{ $t("gnav.ac.news") }}</RouterLink>
 </template>

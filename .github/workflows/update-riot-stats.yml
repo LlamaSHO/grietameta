@@ -36,6 +36,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Validar el cálculo de enfrentamientos
+        run: node --test tools/riot-lanes.test.mjs
+
       # Sin topes de jugadores ni de partidas: el script analiza hasta agotar
       # el presupuesto de tiempo, siempre dentro del límite de peticiones de Riot.
       - name: Descargar y calcular estadísticas reales

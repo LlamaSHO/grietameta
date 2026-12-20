@@ -61,7 +61,7 @@ function fromHash() {
   const id = route.hash.slice(1);
   const k = g.value?.maps.findIndex((x) => x.id === id) ?? -1;
   if (k >= 0) mi.value = k;
-  return k >= 0;
+  return k >= 0 || id === "mapas";
 }
 const prefersReduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 

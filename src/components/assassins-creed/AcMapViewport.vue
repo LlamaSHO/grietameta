@@ -13,6 +13,7 @@ let current = { x: 0, y: 0, zoom: 1 };
 let saved = current;
 let gesture = null;
 let frame = 0;
+let lastDrawnZoom = 0;
 let wheelTimer;
 let observer;
 let suppressClick = false;
@@ -30,7 +31,10 @@ function draw() {
   frame = 0;
   const { x, y, zoom } = current;
   layer.value.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
-  layer.value.style.setProperty("--marker-scale", String(Math.max(.48, 1 / zoom)));
+  if (lastDrawnZoom !== zoom) {
+    layer.value.style.setProperty("--marker-scale", String(Math.max(.48, 1 / zoom)));
+    lastDrawnZoom = zoom;
+  }
 }
 
 function move(next) {
@@ -118,10 +122,9 @@ function midpoint(a, b = a) {
 
 function down(event) {
   if (event.button !== 0 || pointers.size >= 2) return;
-  if (!pointers.size) {
-    suppressClick = false;
-    commit();
-  }
+  if (!pointers.size) suppressClick = false;
+  // El segundo dedo inicia la pinza en la posición alcanzada durante el arrastre.
+  commit();
   const rect = gesture?.rect ?? viewport.value.getBoundingClientRect();
   pointers.set(event.pointerId, point(event, rect));
   gesture = { rect, base: saved, start: midpoint(...pointers.values()), dragged: pointers.size > 1 || suppressClick };
@@ -191,7 +194,7 @@ defineExpose({ focusPoint, reset });
   <div class="map-stage">
     <div ref="viewport" class="viewport" :class="{ 'is-zoomed': shownZoom > 1 }" role="region" aria-label="Plano interactivo de París. Usa las flechas para desplazarte al acercar."
       tabindex="0" @wheel="wheel" @pointerdown="down" @pointermove="drag" @pointerup="up" @pointercancel="up"
-      @lostpointercapture="up" @pointerleave="leave" @click.capture="stopDragClick" @dblclick="doubleClick" @keydown.self="onKey">
+      @lostpointercapture.self="up" @pointerleave="leave" @click.capture="stopDragClick" @dblclick="doubleClick" @keydown.self="onKey">
       <div ref="layer" class="map-layer">
         <img src="/images/assassins-creed/paris-1790.webp" alt="Plano histórico de París de 1790" :width="props.width" :height="props.height"
           loading="lazy" decoding="async" draggable="false">

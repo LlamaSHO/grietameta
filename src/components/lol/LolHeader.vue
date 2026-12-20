@@ -2,6 +2,18 @@
   <!-- Cabecera del hub: título, estado del parche y muestra analizada. -->
   <section class="lhead">
     <img class="lhead-bg" :src="splash" alt="">
+    <svg class="mechanism" viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-hidden="true">
+      <g class="ring">
+        <circle cx="200" cy="200" r="181" stroke-width="8" stroke-dasharray="1 9"/>
+        <circle cx="200" cy="200" r="165"/>
+        <path v-for="n in 12" :key="n" :transform="'rotate('+30*n+' 200 200)'" d="M183 34 200 12 217 34 200 60Z M200 60V81"/>
+      </g>
+      <g class="prism">
+        <path d="M200 45 314 134V266L200 355 86 266V134Z M200 76 274 200 200 324 126 200Z"/>
+        <path d="M200 120 244 200 200 280 156 200Z" stroke="#90faff" fill="#137889" fill-opacity=".4"/>
+        <path d="M200 120V280M156 200H244L200 170 156 200 200 230 244 200" stroke="#83fff6"/>
+      </g>
+    </svg>
     <div class="wrap lhead-in">
       <div class="crumbs">
         <RouterLink to="/">Juegos</RouterLink><span aria-hidden="true">/</span><span>League of Legends</span>
@@ -21,7 +33,7 @@
           <span v-if="patch.generatedAt" class="pill">Actualizado el <strong>{{ fmtDate(patch.generatedAt) }}</strong></span>
           <span v-if="patch.previousPatch" class="pill">El parche <strong>{{ patch.previousPatch }}</strong> está reuniendo partidas</span>
         </template>
-        <span v-else-if="ready" class="pill warn">Datos ilustrativos · las estadísticas reales no se han podido cargar</span>
+        <span v-else-if="ready" class="pill warn">No se han podido cargar las estadísticas</span>
       </div>
     </div>
   </section>
@@ -55,7 +67,7 @@ const splash = championSplashUrl("Ahri");
   object-position: 60% 25%;
   z-index: -2;
   opacity: 0.55;
-  animation: lol-kb 18s ease-in-out infinite alternate;
+
 }
 .lhead::before {
   content: "";
@@ -92,11 +104,10 @@ const splash = championSplashUrl("Ahri");
   border: 1px solid rgba(255, 255, 255, 0.09);
   font-size: 13px;
   color: #C6CBD2;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+
 }
 .pill strong { color: var(--ink); font-weight: 600; }
-.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #19D3C5; color: #19D3C5; animation: lol-ping 2.2s infinite; }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #19D3C5; color: #19D3C5; animation: lol-ping 1.6s 2; }
 .pill.patch { border-color: rgba(10, 200, 185, 0.45); color: #7FE9DE; }
 .pill.warn { border-color: rgba(240, 138, 122, 0.4); color: #F0B0A6; }
 @media (max-width: 860px) {
@@ -108,4 +119,19 @@ const splash = championSplashUrl("Ahri");
   .title-row img { width: 48px; height: 48px; }
   .lead { font-size: 14px; }
 }
+.mechanism {
+  pointer-events:none; position:absolute; z-index:-1; right:5%; top:50%;
+  width:min(30vw,370px); transform:translateY(-50%); color:#e7bc77; opacity:.72;
+}
+.mechanism g { transform-origin:200px 200px; }
+.prism { filter:drop-shadow(0 0 9px #35cbd4); }
+@media (max-width:1100px) { .mechanism{right:-5%;opacity:.27} }
+@media (max-width:680px) { .mechanism{width:230px;right:-84px;opacity:.17} }
+@media (prefers-reduced-motion:no-preference) {
+  .ring { animation: calibrate 1.2s cubic-bezier(.2,.8,.2,1); }
+  .prism { animation: focus .8s .18s ease-out backwards; }
+}
+@keyframes calibrate { from { transform:rotate(-46deg); opacity:0; } }
+@keyframes focus { from { transform:scale(.7); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .lhead-in,.pill .dot {animation:none} }
 </style>

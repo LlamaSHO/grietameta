@@ -130,3 +130,13 @@
   grid-template-columns: auto minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
+
+.field-art {width:min(100%,255px);aspect-ratio:1;background-size:300% 200%;background-repeat:no-repeat;mix-blend-mode:multiply}
+.art-picker {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.art-picker button {cursor:pointer;font:600 12px/1.4 system-ui;padding:6px 9px;border-radius:4px;background:none;color:inherit;border:1px solid #aa9971}
+.art-picker button[aria-pressed=true]{color:#fff7d9;background:#344630;border-color:#344630}
+
+.dimg .capture{width:100%;height:auto;max-height:255px;object-fit:contain}
+.art-picker button{flex:1 0 auto;padding:7px 5px}
+.src a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.field-art{mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}

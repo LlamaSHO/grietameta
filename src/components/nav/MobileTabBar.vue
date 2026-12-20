@@ -5,10 +5,10 @@
   <div class="tabwrap">
     <Transition name="sheet">
       <div v-if="open" class="sheet-back" @click.self="open = false">
-        <div class="sheet" role="dialog" aria-modal="true" aria-label="Todos los juegos">
+        <div class="sheet" role="dialog" aria-modal="true" :aria-label="$t('games.all')">
           <div class="sheet-h">
-            <b>Todos los juegos</b>
-            <button type="button" class="sheet-x" aria-label="Cerrar" @click="open = false">
+            <b>{{ $t("games.all") }}</b>
+            <button type="button" class="sheet-x" :aria-label="$t('games.close')" @click="open = false">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
             </button>
           </div>
@@ -16,37 +16,37 @@
             <template v-for="g in games" :key="g.slug">
               <RouterLink v-if="g.url" class="sg-t" :class="{ on: g.slug === route.meta.game }" :to="g.url" :style="{ '--ga': g.accent }">
                 <img :src="g.mon ? '/images/home/art-25.webp' : g.img" alt="" loading="lazy" decoding="async" :class="{ mon: g.mon }">
-                <span class="st">{{ statusLabel(g) }}</span>
+                <span class="st">{{ $t("status." + statusKey(g)) }}</span>
                 <b>{{ g.name }}</b>
               </RouterLink>
               <span v-else class="sg-t off" :style="{ '--ga': g.accent }" aria-disabled="true">
                 <img :src="g.img" alt="" loading="lazy" decoding="async">
-                <span class="st">{{ statusLabel(g) }}</span>
+                <span class="st">{{ $t("status." + statusKey(g)) }}</span>
                 <b>{{ g.name }}</b>
               </span>
             </template>
           </div>
-          <RouterLink class="sheet-f" :to="{ path: '/contacto', query: { motivo: 'juego' } }">¿Falta tu juego? <span>Pídelo →</span></RouterLink>
+          <RouterLink class="sheet-f" :to="{ path: '/contacto', query: { motivo: 'juego' } }">{{ $t("games.missing") }} <span>{{ $t("games.request") }}</span></RouterLink>
         </div>
       </div>
     </Transition>
 
-    <nav class="tabbar" aria-label="Navegación principal">
+    <nav class="tabbar" :aria-label="$t('tabs.label')">
       <RouterLink class="tb" :class="{ on: active === 'home' }" to="/">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M10 21v-6h4v6" /></svg>
-        Inicio
+        {{ $t("tabs.home") }}
       </RouterLink>
       <button type="button" class="tb" :class="{ on: active === 'games' || open }" :aria-expanded="open" aria-haspopup="dialog" @click="open = !open">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" /></svg>
-        Juegos
+        {{ $t("tabs.games") }}
       </button>
       <button type="button" class="tb" @click="focusSearch">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-        Buscar
+        {{ $t("tabs.search") }}
       </button>
       <RouterLink class="tb" :class="{ on: active === 'account' }" :to="isLoggedIn ? '/cuenta' : '/login'">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-        Cuenta
+        {{ $t("tabs.account") }}
       </RouterLink>
     </nav>
   </div>
@@ -56,7 +56,7 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
-import { statusLabel, useCatalog } from "./gamesCatalog";
+import { statusKey, useCatalog } from "./gamesCatalog";
 
 const route = useRoute();
 const { isLoggedIn } = useAuth();

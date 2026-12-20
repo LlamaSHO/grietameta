@@ -3,6 +3,17 @@
   <section id="inicio" class="hero">
     <img class="hero-bg" src="/images/zelda/hyrule.jpg" alt="" fetchpriority="low">
     <img class="hero-mark" src="/images/zelda/logo-zelda.png" alt="" width="230">
+    <svg class="wind" viewBox="0 0 760 370" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-linecap="round">
+        <path d="M12 234C166 240 236 84 411 90S652 192 708 134C733 108 688 70 675 106S724 164 761 112"/>
+        <path d="M52 242C170 242 248 100 390 99S564 145 641 151" opacity=".55"/>
+        <path d="M285 286C351 332 413 201 524 213S642 275 759 195" stroke="#f3d9a1"/>
+      </g>
+      <g fill="#e2ffdb">
+        <path v-for="(leaf,i) in [[144,218],[280,130],[458,98],[572,225],[672,144],[344,282]]" :key="i"
+          :transform="'translate('+leaf.join(' ')+') rotate('+(i*61)+')'" d="M-9 0Q-2-7 9-2Q4 6-9 0"/>
+      </g>
+    </svg>
     <img class="glider" src="/images/zelda/link-paravela.svg" alt="" width="150" height="124">
     <div class="rings" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="wrap hero-in">
@@ -51,7 +62,7 @@ const stats = {
   seeds: 875,
   kologs: 775,
   questsMain: 23,
-  quests: 178,
+  quests: 253,
   sets: 57,
 };
 
@@ -293,4 +304,18 @@ function sameHash(hash) {
     font-size: 28px;
   }
 }
+
+.wind {position:absolute;inset:0 0 auto auto;width:min(64%,920px);height:100%;z-index:-1;pointer-events:none;color:#b6ffe3;opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .wind {animation:air-current 7s ease-out 1.8s both}
+  .wind g:first-child {stroke-dasharray:210 880;animation:draw-wind 6s ease-out 1.8s both}
+  .wind g:last-child {animation:leaf-drift 7s ease-out 1.8s both}
+  .rings span:nth-child(2){animation:turn-seal 6s ease-out both}
+  .rings span:nth-child(3){animation:turn-seal 5s ease-out reverse both}
+}
+@keyframes air-current {0%,100%{opacity:0}32%,62%{opacity:.68}}
+@keyframes draw-wind {from{stroke-dashoffset:225}to{stroke-dashoffset:-860}}
+@keyframes leaf-drift {from{transform:translate(-120px,45px)}to{transform:translate(100px,-18px)}}
+@keyframes turn-seal {from{transform:rotate(-60deg)}to{transform:rotate(0)}}
+@media(max-width:700px){.wind{width:85%;top:-20%;opacity:.25}}
 </style>

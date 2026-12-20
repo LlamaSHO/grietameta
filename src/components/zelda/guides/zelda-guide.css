@@ -688,6 +688,14 @@
     background: rgba(185,198,255,.12);
     color: #B9C6FF;
   }
+  .qk.t {
+    background: rgba(255,170,120,.13);
+    color: #FFB98A;
+  }
+  .qk.x {
+    background: rgba(195,211,205,.1);
+    color: #C3D3CD;
+  }
   .qi.done .nm b {
     color: #93AAA3;
     text-decoration: line-through;

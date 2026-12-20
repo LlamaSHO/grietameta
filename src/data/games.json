@@ -2,6 +2,7 @@
   "games": [
     {
       "slug": "lol",
+      "createdAt": "2026-10-29",
       "name": "League of Legends",
       "short": "LoL",
       "url": "/lol",
@@ -20,6 +21,7 @@
     },
     {
       "slug": "arc-raiders",
+      "createdAt": "2026-10-29",
       "name": "ARC Raiders",
       "short": "ARC",
       "url": "/arc-raiders",
@@ -36,6 +38,7 @@
     },
     {
       "slug": "zelda-totk",
+      "createdAt": "2026-10-29",
       "name": "Zelda: Tears of the Kingdom",
       "short": "TotK",
       "url": "/zelda",
@@ -56,11 +59,12 @@
         "semillas kolog"
       ],
       "tagline": "Mapa de semillas kolog y santuarios, misiones y armaduras",
-      "status": "building",
+      "status": "live",
       "icon": "/images/games/logo-zelda.png"
     },
     {
       "slug": "pokemon",
+      "createdAt": "2026-11-25",
       "name": "Pokémon",
       "short": "Pokémon",
       "url": "/pokemon",
@@ -80,6 +84,7 @@
     },
     {
       "slug": "assassins-creed",
+      "createdAt": "2026-11-25",
       "name": "Assassin's Creed",
       "short": "AC",
       "url": "/assassins-creed",
@@ -93,11 +98,12 @@
         "ubisoft"
       ],
       "tagline": "La saga entera y la guía de Unity",
-      "status": "live",
+      "status": "building",
       "icon": "/images/games/logo-ac.webp"
     },
     {
       "slug": "cod-zombis",
+      "createdAt": "2026-11-25",
       "name": "Call of Duty: Zombis",
       "short": "CoD",
       "url": "/cod-zombis",
@@ -117,6 +123,7 @@
     },
     {
       "slug": "ark",
+      "createdAt": "2026-11-25",
       "name": "ARK: Survival Evolved",
       "short": "ARK",
       "url": "/ark",
@@ -130,7 +137,7 @@
         "rex"
       ],
       "tagline": "Criaturas, engramas, recursos y guías",
-      "status": "progress",
+      "status": "building",
       "icon": "/images/games/logo-ark.webp"
     }
   ]

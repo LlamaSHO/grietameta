@@ -323,3 +323,15 @@
 .lol-sample .ms{background-image:url(/images/lol/iconos.webp);background-size:1000% 700%}
 .lol-sample .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+
+/* En la ficha configurable, la columna central comparte el ancho con la barra lateral. */
+.guide-sections .lol-sample .bc-runes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guide-sections .lol-sample .tree{min-width:0}
+@media(min-width:861px) and (max-width:1530px){
+  .guide-sections .lol-sample .bc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guide-sections .lol-sample .bc-runes{grid-column:1/-1}
+}
+@media(max-width:540px){
+  .guide-sections .lol-sample .bc-runes{grid-template-columns:minmax(0,1fr)}
+  .guide-sections .lol-sample .bc>div{padding-inline:12px}
+}

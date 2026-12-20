@@ -5,9 +5,9 @@
       ref="input"
       v-model="query"
       type="search"
-      :placeholder="placeholder"
+      :placeholder="placeholder || $t('search.placeholder')"
       autocomplete="off"
-      aria-label="Buscar juego"
+      :aria-label="$t('search.label')"
       role="combobox"
       aria-autocomplete="list"
       :aria-controls="listId"
@@ -20,8 +20,8 @@
     <kbd v-if="shortcut" class="gs-kbd" aria-hidden="true">/</kbd>
     <ul v-show="open" :id="listId" class="game-results" role="listbox">
       <li v-if="!items.length" class="g-empty">
-        No tenemos «{{ query.trim() }}» todavía.
-        <RouterLink :to="requestLink" @click="close">Pídelo aquí</RouterLink>
+        {{ $t("search.empty", { q: query.trim() }) }}
+        <RouterLink :to="requestLink" @click="close">{{ $t("search.request") }}</RouterLink>
       </li>
       <li
         v-for="(g, i) in items"
@@ -36,17 +36,17 @@
           <GameIcon :game="g" />
           <span class="g-body">
             <span class="g-name">{{ g.name }}</span>
-            <span class="g-tag">{{ g.tagline || g.small }}</span>
+            <span class="g-tag">{{ locale === "es" ? g.tagline || g.small : $t("gameSmall." + g.slug) }}</span>
           </span>
-          <GameBadge :status="g.status" />
+          <GameBadge :status="statusKey(g)" />
         </RouterLink>
         <a v-else class="g-off" aria-disabled="true" @click.prevent>
           <GameIcon :game="g" />
           <span class="g-body">
             <span class="g-name">{{ g.name }}</span>
-            <span class="g-tag">{{ g.small }}</span>
+            <span class="g-tag">{{ $t("gameSmall." + g.slug) }}</span>
           </span>
-          <GameBadge :status="g.status" />
+          <GameBadge :status="statusKey(g)" />
         </a>
       </li>
     </ul>
@@ -59,11 +59,15 @@ import { useRoute, useRouter } from "vue-router";
 import GameIcon from "@/components/GameIcon.vue";
 import GameBadge from "@/components/GameBadge.vue";
 import { matchGames } from "@/services/games";
-import { useCatalog } from "@/components/nav/gamesCatalog";
+import { useCatalog, statusKey } from "@/components/nav/gamesCatalog";
+import { useI18n } from "vue-i18n";
+
+const { locale } = useI18n();
 
 const props = defineProps({
   big: { type: Boolean, default: false },
-  placeholder: { type: String, default: "Busca un juego…" },
+  // Sin placeholder propio se usa el traducido (search.placeholder).
+  placeholder: { type: String, default: "" },
   // Atajo "/" para enfocarlo. Solo uno por página (el del nav).
   shortcut: { type: Boolean, default: true },
 });

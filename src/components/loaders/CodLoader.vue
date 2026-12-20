@@ -1,48 +1,65 @@
 <template>
-  <!-- CoD Zombis: el pistolero a contraluz, manos de zombi que salen del suelo,
-       brasas que suben y las rayas rojas de la ronda que se dibujan. -->
-  <div class="gl-screen gl-cod">
-    <i class="glow" aria-hidden="true"></i>
-    <svg class="gun" viewBox="0 0 200 262" aria-hidden="true">
-      <g class="body">
-        <ellipse cx="100" cy="36" rx="15" ry="18" />
-        <path d="M84 50h32l2 10H82z" />
-        <path d="M68 62Q100 50 132 62L140 118L152 198Q134 204 118 198L114 252H100L100 204L86 252H72L82 198Q66 204 48 198L60 118Z" />
-        <path d="M70 62L82 74L40 142L28 136Z" />
-        <path d="M130 62L118 74L160 142L172 136Z" />
-        <path d="M18 132L34 127L36 135L28 138L31 150L24 152L21 140L16 141Z" />
-        <path d="M182 132L166 127L164 135L172 138L169 150L176 152L179 140L184 141Z" />
-      </g>
-    </svg>
-    <svg class="hands" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-      <path class="h h1" d="M40 120L46 70L40 52L46 50L50 66L52 44L58 44L58 64L62 46L68 48L66 68L72 56L77 59L68 82L72 120Z" />
-      <path class="h h2" d="M330 120L334 78L326 62L332 58L338 72L340 52L346 52L346 72L351 56L357 58L354 76L361 66L366 69L356 90L360 120Z" />
-      <path class="h h3" d="M250 120L253 92L247 82L252 79L256 88L258 74L263 74L263 88L267 77L271 79L269 92L276 86L279 89L271 102L274 120Z" />
-    </svg>
-    <i v-for="n in 9" :key="n" class="ember" :style="{ left: `${8 + n * 9.5}%`, animationDelay: `${(n % 4) * 0.35}s` }" aria-hidden="true"></i>
-    <div class="round" aria-hidden="true">
-      <svg viewBox="0 0 120 70"><path class="t t1" d="M18 8 L14 62" /><path class="t t2" d="M38 8 L34 62" /><path class="t t3" d="M58 8 L54 62" /><path class="t t4" d="M78 8 L74 62" /><path class="t t5" d="M4 50 L100 18" /></svg>
+  <div class="night">
+    <div class="orbit" aria-hidden="true">
+      <svg viewBox="0 0 480 340">
+        <defs>
+          <radialGradient id="lunar" cx=".28" cy=".2" r=".77"><stop stop-color="#f6eee2"/><stop offset=".6" stop-color="#999c9f"/><stop offset="1" stop-color="#242b35"/></radialGradient>
+          <clipPath id="disc"><circle cx="240" cy="174" r="118"/></clipPath>
+          <filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".085" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+        </defs>
+        <g class="moon-body">
+        <circle cx="240" cy="174" r="118" fill="url(#lunar)"/>
+        <g clip-path="url(#disc)">
+          <rect x="116" y="52" width="248" height="244" filter="url(#dust)" opacity=".55"/>
+          <circle v-for="i in 58" :key="i" :cx="125+(i*79)%227" :cy="60+(i*i*31)%231" :r="2+i%13" fill="#141b25" stroke="#f8efdd" opacity=".14"/>
+          <g class="crack" fill="none" stroke="#ffce88">
+            <path v-for="i in 11" :key="i" :transform="'rotate('+i*32.73+' 209 199)'" d="M209 199l10 -27 -8 -17 22 -21 -7 -28 19 -38 -3 -48m-9 114 21 -10 8 -18" :stroke-width="i%3+1"/>
+          </g>
+        </g>
+        </g>
+        <g>
+          <g v-for="i in 12" :key="i" :transform="'rotate('+i*30+' 240 174)'">
+            <path class="fragment" :style="{'--spread':(-42-i%4*16)+'px'}" d="M240 174l-9-56 12-19 -3-43A118 118 0 0 1 299 71.8L280 110 259 121Z" fill="url(#lunar)" stroke="#ffbe72"/>
+          </g>
+        </g>
+        <g class="trail"><path d="M0 0l-66 65" stroke="#ff8d48" stroke-width="3"/><path d="M-15 3L6 -6 -3 15 -6 6Z" fill="#fff5c7"/></g>
+        <circle class="burst" cx="209" cy="199" r="24" fill="#ffe1a3"/>
+        <g v-for="i in 40" :key="i" :transform="'rotate('+i*137+' 209 199)'">
+          <path class="shard" :style="{'--range':(80+i*7%140)+'px'}" d="M206 197l9 -12 -3 15Z" :fill="i%2?'#ffbf76':'#95928b'"/>
+        </g>
+      </svg>
     </div>
-    <span class="gl-txt">Cargando ronda 1…</span>
+    <div class="brand">
+      <img src="/images/home/logo-cod.png" alt="Call of Duty">
+      <div class="round"><i v-for="n in 5" :key="n"></i></div>
+      <span>MOON &nbsp; / &nbsp; PACK-A-PUNCH &nbsp; / &nbsp; ORIGINS</span>
+    </div>
   </div>
 </template>
-
 <style scoped>
-.gl-cod { background: radial-gradient(55% 50% at 50% 55%, #2a1206 0, #120804 45%, #050404 78%); color: #ffb070; }
-.glow { position: absolute; width: 60vmin; height: 60vmin; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 90, 20, 0.35), transparent); opacity: 0; animation: fade 1.2s ease forwards; }
-.gun { position: relative; width: min(250px, 52vw); height: auto; overflow: visible; opacity: 0; transform: translateY(26px) scale(0.94); animation: rise 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards; }
-.body path, .body ellipse { fill: #050404; stroke: #ff8a3d; stroke-width: 1.3; stroke-linejoin: round; }
-.hands { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 22vh; }
-.h { fill: #0b0705; stroke: #7a2a10; stroke-width: 1; transform: translateY(70%); animation: claw 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) forwards; }
-.h1 { animation-delay: 0.5s; } .h2 { animation-delay: 0.75s; } .h3 { animation-delay: 1s; }
-.ember { position: absolute; bottom: 8vh; width: 3px; height: 3px; border-radius: 50%; background: #ff9a4d; box-shadow: 0 0 8px #ff6a1a; opacity: 0; animation: ember 2.6s ease-out infinite; }
-.round { position: absolute; top: 12vh; left: 50%; width: 120px; margin-left: -60px; }
-.round svg { width: 100%; overflow: visible; }
-.t { fill: none; stroke: #c4170f; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 110; stroke-dashoffset: 110; animation: draw 0.28s ease-out forwards; }
-.t1 { animation-delay: 0.6s; } .t2 { animation-delay: 0.85s; } .t3 { animation-delay: 1.1s; } .t4 { animation-delay: 1.35s; } .t5 { animation-delay: 1.6s; }
-@keyframes fade { to { opacity: 1; } }
-@keyframes rise { to { opacity: 1; transform: none; } }
-@keyframes claw { to { transform: none; } }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes ember { 15% { opacity: 1; } to { opacity: 0; transform: translate(14px, -50vh); } }
+.night{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 47% 30%,#25313d,transparent 58%),linear-gradient(#030508 60%,#200e09);color:#e5cab4;display:grid;place-items:center}
+.night:before{content:'';position:absolute;inset:0;background:radial-gradient(#fff9 .65px,transparent 1px) 0 0/71px 59px,radial-gradient(#ffe8d577 .8px,transparent 1px) 7px 31px/113px 87px}
+.orbit{position:absolute;top:31%;left:50%;width:min(115vw,74vh);transform:translate(-50%,-50%);animation:vanish 1s 2s both}
+svg{display:block;width:100%;overflow:visible}
+.moon-body{animation:rupture 3s both}
+.fragment{animation:split 1s 2s both}
+@keyframes rupture{0%,67%{opacity:1}72%,100%{opacity:0}}
+@keyframes split{0%{opacity:0}10%{opacity:.9}100%{transform:translateY(var(--spread));opacity:0}}
+.trail{animation:launch 1.45s .2s both;filter:drop-shadow(0 0 6px #ff8e47)}
+.crack{animation:ignite .4s 1.62s both;filter:drop-shadow(0 0 6px #ff5200)}
+.burst{transform-origin:209px 199px;animation:shock .8s 1.65s both}
+.shard{animation:scatter 1.2s 1.65s both}
+.brand{text-align:center;width:min(78vw,550px);position:absolute;top:55%;animation:reveal 1.4s 1.55s both}
+img{width:100%;display:block;filter:drop-shadow(0 5px 12px #000)}
+span{font:600 clamp(9px,2.1vw,12px) system-ui;letter-spacing:.24em}
+.round{display:flex;justify-content:center;gap:8px;margin:18px auto;position:relative}
+i{background:#d5482a;width:4px;height:29px;transform:skew(-8deg);box-shadow:0 0 8px #ea451933}
+i:last-child{position:absolute;width:60px;height:4px;top:12px;transform:rotate(-24deg)}
+@keyframes launch{from{transform:translate(-50px,458px)}98%{opacity:1}to{transform:translate(209px,199px);opacity:0}}
+@keyframes ignite{from{opacity:0}to{opacity:1}}
+@keyframes shock{from{opacity:0;transform:scale(.1)}18%{opacity:.95}to{opacity:0;transform:scale(8)}}
+@keyframes scatter{from{opacity:0}12%{opacity:1}to{opacity:0;transform:translateY(calc(-1 * var(--range)))}}
+@keyframes vanish{to{opacity:.18;transform:translate(-50%,-50%) scale(1.16)}}
+@keyframes reveal{from{transform:translateY(25px);opacity:.2}to{transform:translateY(-45%);opacity:1}}
+@media(prefers-reduced-motion:reduce){.night *{animation:none}.trail,.burst,.shard,.fragment{display:none}}
 </style>

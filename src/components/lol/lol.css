@@ -278,3 +278,8 @@
     transition: none !important;
   }
 }
+
+@media(prefers-reduced-motion:no-preference){
+ .lol-page :is(.news-main,.cb,.timeline){animation:lol-lineup .48s ease-out both}
+}
+@keyframes lol-lineup{from{opacity:0;transform:translateX(-10px)}}

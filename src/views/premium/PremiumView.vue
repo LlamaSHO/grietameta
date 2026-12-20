@@ -11,12 +11,7 @@
         <PremiumCrown class="hero-crown" :size="76" />
 
         <div class="eyebrow">
-          <span class="eb-logos">
-            <img src="/images/games/logo-lol.png" alt="">
-            <img src="/images/games/logo-arc.png" alt="">
-            <img src="/images/games/logo-zelda.png" alt="">
-          </span>
-          GrietaMeta Premium · una suscripción para los tres juegos
+          GrietaMeta Premium · suscripción mensual
         </div>
 
         <h1 class="h1 pm-disp">
@@ -25,11 +20,9 @@
         </h1>
 
         <p class="lead">
-          Las guías, tier lists y mapas siguen siendo gratis para todos. Premium quita la publicidad en LoL, ARC Raiders y
-          Zelda y te avisa de los cambios antes que nadie.
+          Las guías, tier lists y mapas siguen siendo gratis para todos. Premium elimina los anuncios en todos los juegos y te avisa de las novedades.
         </p>
 
-        <BillingToggle v-model="plan" class="hero-bill" />
 
         <div class="plans">
           <PlanCard
@@ -72,7 +65,7 @@
         <div class="trust">
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>Pago seguro con Stripe</span>
           <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><polyline points="3 3 3 9 9 9" /></svg>Cancela cuando quieras, sin permanencia</span>
-          <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>Vale para los tres juegos</span>
+          <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>Vale para todos los juegos proporcionados</span>
         </div>
       </div>
     </section>
@@ -92,7 +85,7 @@
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 15l2-6 2 6" /><path d="M7.7 13h2.6" /><path d="M14 9h1.5a3 3 0 0 1 0 6H14z" /><line class="strike" x1="2" y1="21" x2="22" y2="3" stroke="#FF8A5F" stroke-width="2.2" /></svg>
             </div>
             <h3>Sin anuncios</h3>
-            <p>Ni banners ni huecos de publicidad en ninguna página, en los tres juegos.</p>
+            <p>Sin banners ni espacios reservados para anuncios en ningún juego.</p>
           </div>
           <div class="perk">
             <div class="pico" aria-hidden="true">
@@ -159,10 +152,9 @@
 
 <script setup>
 import { computed, defineComponent, h, ref } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
 import { createCheckoutSession } from "@/services/premium";
-import BillingToggle from "@/components/premium/BillingToggle.vue";
 import PlanCard from "@/components/premium/PlanCard.vue";
 import PlanCompare from "@/components/premium/PlanCompare.vue";
 import FaqAccordion from "@/components/premium/FaqAccordion.vue";
@@ -173,11 +165,7 @@ import "@/components/premium/premium-ui.css";
 
 const { state, isLoggedIn, isPremium, displayName } = useAuth();
 
-// El diseño abre con el anual (Tweaks → pagoInicial). ?plan=mensual abre el
-// mensual (p. ej. desde los enlaces "Probar 7 días gratis", la prueba solo va con él).
-const route = useRoute();
-const plan = ref(/^(mensual|monthly)$/i.test(String(route.query.plan || "")) ? "monthly" : "yearly");
-const current = computed(() => PLANS[plan.value]);
+const current = PLANS.monthly;
 
 const initials = computed(() => {
   const s = displayName.value
@@ -189,29 +177,23 @@ const initials = computed(() => {
   return s || "TU";
 });
 
-// La prueba gratis solo va con el plan mensual (api/create-checkout-session
-// solo pone trial_period_days al mensual): los textos de prueba dependen del plan.
-const hasTrial = computed(() => plan.value === "monthly");
-
 const premiumRibbon = computed(() => {
   if (isPremium.value) return "Tu plan";
-  return hasTrial.value ? `${TRIAL_DAYS} días gratis` : "Mejor precio";
+  return `${TRIAL_DAYS} días gratis`;
 });
 
 const premiumFine = computed(() => {
   if (isPremium.value) return "Gestiona tu plan, tus avisos y tus facturas desde Mi Premium.";
   if (state.ready && !isLoggedIn.value) return "Primero inicia sesión: tu Premium va unido a tu cuenta.";
-  return hasTrial.value
-    ? "No se cobra nada hasta que acaba la prueba."
-    : `Se cobra al empezar. La prueba de ${TRIAL_DAYS} días gratis es solo del plan mensual.`;
+  return "No se cobra nada hasta que acaba la prueba.";
 });
 
 const ctaTitle = computed(() => {
   if (isPremium.value) return "Ya navegas sin anuncios";
-  return hasTrial.value ? `¿Probamos ${TRIAL_DAYS} días sin anuncios?` : "¿Un año entero sin anuncios?";
+  return `¿Probamos ${TRIAL_DAYS} días sin anuncios?`;
 });
 
-const checkoutLabel = computed(() => (hasTrial.value ? `Empezar ${TRIAL_DAYS} días gratis` : "Hazte Premium anual"));
+const checkoutLabel = `Empezar ${TRIAL_DAYS} días gratis`;
 
 // ---- Pago ----
 const busy = ref(false);
@@ -224,10 +206,10 @@ async function startCheckout(where) {
   errorAt.value = where;
   busy.value = true;
   try {
-    const url = await createCheckoutSession(plan.value);
+    const url = await createCheckoutSession(current.id);
     // /exito lee el plan elegido para el resumen (Stripe solo devuelve session_id).
     try {
-      sessionStorage.setItem("gm-checkout-plan", plan.value);
+      sessionStorage.setItem("gm-checkout-plan", current.id);
     } catch {
       /* sin sessionStorage: /exito usa el plan del perfil */
     }
@@ -264,8 +246,7 @@ const CheckoutButton = defineComponent({
         return h(RouterLink, { class: "pm-btn-gold", to: { name: "account-premium" } }, () => ["Ir a Mi Premium", ARROW()]);
       }
       if (state.ready && !isLoggedIn.value) {
-        // Al volver del login se conserva el plan elegido (mensual o anual).
-        const redirect = `/premium?plan=${plan.value === "monthly" ? "mensual" : "anual"}`;
+        const redirect = "/premium?plan=mensual";
         return h(RouterLink, { class: "pm-btn-gold", to: { name: "login", query: { redirect } } }, () => [
           p.label ? "Inicia sesión y hazte Premium" : "Inicia sesión para empezar",
           ARROW(),
@@ -281,14 +262,14 @@ const CheckoutButton = defineComponent({
           "aria-busy": loading ? "true" : "false",
           onClick: () => startCheckout(p.where),
         },
-        [loading ? "Abriendo el pago…" : p.label || checkoutLabel.value, ARROW()]
+        [loading ? "Abriendo el pago…" : p.label || checkoutLabel, ARROW()]
       );
     };
   },
 });
 
 const FREE_FEATURES = [
-  { text: "Guías, tier lists y mapas de los tres juegos", included: true },
+  { text: "Guías, tier lists y mapas de todos los juegos", included: true },
   { text: "Winrate, pickrate, banrate y builds completas de LoL", included: true },
   { text: "Favoritos y progreso guardados en tu cuenta", included: true },
   { text: "Con publicidad", included: false },
@@ -311,7 +292,7 @@ const FAQS = [
     a: [
       `La prueba gratis es del plan mensual: al acabar se hace el primer cobro de ${PLANS.monthly.price} y sigue mes a mes. Si cancelas antes desde `,
       MI_PREMIUM,
-      ", no se te cobra nada. El plan anual no lleva prueba: se cobra al empezar.",
+      ", no se te cobra nada.",
     ],
   },
   {
@@ -319,16 +300,12 @@ const FAQS = [
     a: ["Sí, en un clic desde ", MI_PREMIUM, ". Sigues siendo Premium hasta el final del periodo que ya pagaste y no hay permanencia."],
   },
   {
-    q: "¿Una suscripción vale para los tres juegos?",
-    a: ["Sí. Premium va con tu cuenta, no con un juego: quita los anuncios en LoL, ARC Raiders y Zelda, y en los juegos que añadamos después."],
+    q: "¿Una suscripción vale para todos los juegos proporcionados?",
+    a: ["Sí. Premium se vincula a tu cuenta y elimina la publicidad en todos los juegos proporcionados."],
   },
   {
     q: "¿Cómo se paga? ¿Es seguro?",
     a: ["Con tarjeta, a través de Stripe. El pago se hace en su página segura y GrietaMeta nunca ve ni guarda los datos de tu tarjeta."],
-  },
-  {
-    q: "¿Puedo pasar de mensual a anual?",
-    a: ["Sí, cuando quieras, desde ", MI_PREMIUM, ". También puedes volver al mensual."],
   },
   {
     q: "Ya he pagado y sigo viendo anuncios",
@@ -377,30 +354,13 @@ const FAQS = [
   align-items: center;
   gap: 10px;
   margin-top: 22px;
-  padding: 6px 14px 6px 6px;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.035);
   font-size: 13px;
   color: #C3C8CF;
   animation: gm-rise 0.8s 0.08s var(--ease-out) both;
-}
-.eb-logos {
-  display: flex;
-  flex-shrink: 0;
-}
-.eb-logos img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  border-radius: 50%;
-  background: var(--bg-raised);
-  border: 1.5px solid var(--bg);
-  padding: 2px;
-  margin-left: -6px;
-}
-.eb-logos img:first-child {
-  margin-left: 0;
 }
 .h1 {
   margin: 22px 0 0;
@@ -435,10 +395,6 @@ const FAQS = [
   color: var(--ink-dim);
   text-wrap: pretty;
   animation: gm-rise 0.9s 0.24s var(--ease-out) both;
-}
-.hero-bill {
-  margin-top: 34px;
-  animation: gm-rise 0.9s 0.3s var(--ease-out) both;
 }
 
 /* ---------- planes ---------- */

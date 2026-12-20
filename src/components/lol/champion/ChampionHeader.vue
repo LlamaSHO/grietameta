@@ -2,6 +2,15 @@
   <!-- Cabecera de la ficha: splash, retrato con tier, habilidades y pestañas. -->
   <section class="chead">
     <img class="chead-bg" :src="champ.splash" alt="">
+    <svg class="hex-frame" aria-hidden="true" viewBox="0 0 360 360" fill="none">
+      <g stroke="currentColor">
+        <circle cx="180" cy="180" r="152" stroke-dasharray="116 3.38"/>
+        <circle cx="180" cy="180" r="142" stroke-width="5" stroke-dasharray="1 6.435"/>
+        <path d="M180 31L309 105V255L180 329L51 255V105Z"/>
+        <path d="M180 54L289 117V243L180 306L71 243V117Z" stroke="#81dbe2"/>
+        <path v-for="i in 6" :key="i" :transform="'rotate('+i*60+' 180 180)'" d="M180 13L189 30L180 44L171 30Z" fill="#162e3a"/>
+      </g>
+    </svg>
     <div class="ch-in">
       <div class="portrait">
         <img :src="champ.icon" :alt="champ.name" width="120" height="120">
@@ -21,18 +30,20 @@
           <span v-if="difficulty" class="chip">Dificultad <b class="dif">{{ difficulty }}/10</b></span>
         </div>
         <div v-if="abilities.length" class="abil" aria-label="Habilidades">
-          <span v-for="a in abilities" :key="a.key" class="ab" tabindex="0" :aria-label="`${a.key === 'P' ? 'Pasiva' : a.key}: ${a.name}`">
-            <img :src="a.icon" alt="" width="46" height="46">
-            <b>{{ a.key }}</b>
-            <span class="tip" role="tooltip"><strong class="tip-n">{{ a.name }}</strong><small>{{ a.meta }}</small><span v-if="a.desc" class="tip-d">{{ a.desc }}</span></span>
-          </span>
+          <LolHint v-for="a in abilities" :key="a.key" class="ab" :title="a.name" :meta="a.meta" :text="a.desc">
+            <img :src="a.icon" alt="" width="46" height="46"><b>{{a.key}}</b>
+          </LolHint>
         </div>
         <div v-else class="abil abil-ph" aria-hidden="true"><span v-for="k in 5" :key="k" class="ab"></span></div>
       </div>
       <div v-if="quick" class="qf">
-        <div v-if="quick.best" class="qf-i good"><small>Mejor duelo</small><span class="sp-cs" :style="{ backgroundPosition: quick.best.pos }"></span><b>{{ quick.best.n }}</b><em>{{ quick.best.wr }} de victorias</em></div>
-        <div v-if="quick.worst" class="qf-i bad"><small>Peor duelo</small><span class="sp-cs" :style="{ backgroundPosition: quick.worst.pos }"></span><b>{{ quick.worst.n }}</b><em>{{ quick.worst.wr }} de victorias</em></div>
-        <div v-if="quick.power" class="qf-i"><small>Pico de poder</small><span class="qf-it"><img v-for="it in quick.power.items" :key="it.name" :src="it.icon" :alt="it.name" :title="it.name" width="30" height="30"></span><b>{{ quick.power.items.length }} objetos</b></div>
+        <div v-if="quick.rival" class="qf-i">
+          <small>Rival más frecuente</small>
+          <img :src="quick.rival.c.icon" width="30" height="30" alt="">
+          <b>{{ quick.rival.c.name }} · {{ quick.rival.lane }}</b>
+          <em>{{ fmtInt(quick.rival.games) }} partidas · {{quick.source}}</em>
+        </div>
+        <div v-if="quick.power" class="qf-i"><small>Núcleo · Parche {{ patchLabel }}</small><span class="qf-it"><img v-for="it in quick.power.items" :key="it.name" :src="it.icon" :alt="it.name" :title="it.name" width="30" height="30"></span><b>{{ quick.power.items.length }} objetos</b></div>
       </div>
     </div>
     <div class="tabs" role="tablist" aria-label="Secciones del campeón">
@@ -53,6 +64,8 @@
 </template>
 
 <script setup>
+import LolHint from './LolHint.vue';
+import { fmtInt } from "@/services/lol/format";
 import { computed } from "vue";
 import { ROLE_ICON } from "@/services/lol/roster";
 import { passiveIconUrl, spellIconUrl } from "@/services/lol/ddragon";
@@ -64,17 +77,16 @@ const props = defineProps({
   version: { type: String, required: true },
   patchLabel: { type: String, default: "" },
   tab: { type: String, default: "build" },
-  quick: { type: Object, default: null }, // { best, worst, power }
-  sample: { type: Boolean, default: false }, // hay datos de ejemplo de matchups y estadísticas
+  quick: { type: Object, default: null },
   muCount: { type: Number, default: 0 },
 });
 const emit = defineEmits(["update:tab"]);
 
 const tabs = computed(() => [
   { key: "build", label: "Build" },
-  { key: "mu", label: "Matchups", count: props.sample ? props.muCount : 0, soon: !props.sample },
+  { key: "mu", label: "Matchups", count: props.muCount },
   { key: "rank", label: "Por rango" },
-  { key: "stats", label: "Estadísticas", soon: !props.sample },
+  { key: "stats", label: "Estadísticas" },
 ]);
 
 const difficulty = computed(() => props.detail?.info?.difficulty || 0);
@@ -128,7 +140,7 @@ const abilities = computed(() => {
   object-position: 50% 18%;
   z-index: -2;
   opacity: 0.5;
-  animation: kb 20s ease-in-out infinite alternate;
+  animation: kb 3.2s ease-out both;
 }
 .chead::before {
   content: "";
@@ -139,7 +151,7 @@ const abilities = computed(() => {
 }
 .ch-in { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 26px 28px; }
 .portrait { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
-.portrait img { width: 100%; height: 100%; border-radius: 22px; object-fit: cover; animation: glow 3s ease-in-out infinite; }
+.portrait img { width: 100%; height: 100%; border-radius: 22px; object-fit: cover; animation: glow 2.4s ease-out both; }
 .portrait .tier { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); isolation: isolate; }
 /* Fondo opaco bajo la insignia para que se lea encima del retrato. */
 .portrait .tier::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: #0D1017; }
@@ -196,11 +208,8 @@ const abilities = computed(() => {
   font-weight: 700;
   color: var(--accent);
 }
-.tip-n { display: block; font: 700 14px/1.25 var(--font-display); color: #F3C878; }
-.tip small { display: block; font-size: 11.5px; color: #8F98A5; }
-.tip-d { display: block; margin-top: 6px; color: #C6CBD2; font-size: 12px; line-height: 1.45; }
 .sp-cs { display: block; width: 46px; height: 46px; border-radius: 12px; background: url(/images/lol/campeones.webp) no-repeat; background-size: 1400% 1300%; }
-.qf { display: grid; grid-template-columns: repeat(3, 112px); gap: 8px; margin-left: auto; }
+.qf { display: grid; grid-auto-flow: column; grid-auto-columns: 152px; gap: 8px; margin-left: auto; }
 .qf-i { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border-radius: 14px; background: rgba(7, 9, 13, 0.95); border: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
 .qf-i small { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8F98A5; }
 .qf-i b { font-size: 13.5px; }
@@ -213,32 +222,7 @@ const abilities = computed(() => {
 .qf-it img { border-radius: 8px; border: 1px solid rgba(226, 181, 102, 0.42); }
 .dif { color: #F08A7A; }
 .cnt { padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 11px; color: #C6CBD2; }
-@media (max-width: 860px) { .qf { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-left: 0; } }
-.tip {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  transform: translate(-50%, 4px);
-  white-space: normal;
-  width: 280px;
-  max-width: 72vw;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #151A23;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 12.5px;
-  color: var(--ink);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s, transform 0.15s;
-  z-index: 5;
-}
-.ab:hover .tip,
-.ab:focus .tip { opacity: 1; transform: translate(-50%, 0); }
-/* La primera (pasiva) se alinea a la izquierda para no salirse de la tarjeta. */
-.ab:first-child .tip { left: 0; transform: translate(0, 4px); }
-.ab:first-child:hover .tip,
-.ab:first-child:focus .tip { transform: none; }
+@media (max-width: 860px) { .qf { grid-auto-columns: minmax(0, 1fr); width: 100%; margin-left: 0; } }
 .tabs {
   display: flex;
   gap: 4px;
@@ -298,4 +282,10 @@ const abilities = computed(() => {
   .h1 span { font-size: 15px; }
   .tabs { padding: 0 8px; }
 }
+
+.hex-frame{position:absolute;height:170%;right:-6%;top:-35%;color:#e5bc70;opacity:.29;pointer-events:none;z-index:-1}
+@media(prefers-reduced-motion:no-preference){.hex-frame{animation:calibrate 2.6s cubic-bezier(.14,.66,.23,1) both}}
+@keyframes calibrate{from{transform:rotate(-38deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.chead,.chead-bg,.portrait img{animation:none}}
+@media(max-width:640px){.hex-frame{height:80%;right:-40%;top:-16%;opacity:.18}}
 </style>

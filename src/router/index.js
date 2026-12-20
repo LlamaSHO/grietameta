@@ -100,24 +100,24 @@ const routes = [
     meta: { game: "zelda-totk", title: "Zelda: Tears of the Kingdom · Guía | GrietaMeta" },
   },
   // ---- GrietaMeta v1: juegos nuevos y páginas nuevas de LoL ----
-  {
+  ...(import.meta.env.DEV ? [{
     path: "/lol/esports",
     name: "lol-esports",
     component: () => import("@/views/lol/LolEsportsView.vue"),
     meta: { game: "lol", title: "League of Legends · eSports | GrietaMeta" },
-  },
+  }] : []),
   {
     path: "/lol/builds",
     name: "lol-builds",
     component: () => import("@/views/lol/LolBuildsView.vue"),
     meta: { game: "lol", title: "League of Legends · Builds | GrietaMeta" },
   },
-  {
+  ...(import.meta.env.DEV ? [{
     path: "/lol/noticias",
     name: "lol-news",
     component: () => import("@/views/lol/LolNewsView.vue"),
     meta: { game: "lol", title: "League of Legends · Noticias | GrietaMeta" },
-  },
+  }] : []),
   {
     path: "/pokemon",
     name: "pokemon",
@@ -237,6 +237,12 @@ const routes = [
     name: "ark",
     component: () => import("@/views/ark/ArkHomeView.vue"),
     meta: { game: "ark", title: "ARK: Survival Evolved · Guía | GrietaMeta" },
+  },
+  {
+    path: "/ark/mi-primera-partida",
+    name: "ark-first-game",
+    component: () => import("@/views/ark/ArkFirstGameView.vue"),
+    meta: { game: "ark", title: "Mi primera partida en ARK · The Island | GrietaMeta" },
   },
   {
     path: "/ark/criaturas",

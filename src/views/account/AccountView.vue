@@ -66,7 +66,7 @@
         <p>
           {{ isPremium
             ? "Gestiona tu suscripción, tus avisos por juego y tus facturas."
-            : `Premium quita la publicidad en LoL, ARC Raiders y Zelda y te avisa de cada parche. Desde ${PLANS.yearly.perMonth}/mes.` }}
+            : `Premium quita la publicidad en todos los juegos proporcionados y te avisa de cada parche. ${PLANS.monthly.perMonth}/mes.` }}
         </p>
       </div>
       <div class="prem-acts">

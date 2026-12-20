@@ -16,7 +16,9 @@
 
 /* sprites (hojas) */
 :where([data-zone="pokemon"]) .spr{display:block;background-image:url(/images/pokemon/sprites-front.png);background-size:3200% 3300%;background-repeat:no-repeat}
-:where([data-zone="pokemon"]) .art{display:block;background-image:url(/images/pokemon/artwork.webp);background-size:1500% 1500%;background-repeat:no-repeat}
+/* solo las casillas de la lámina; las <img class="art"> (PokeAPI) no llevan fondo,
+   o asomaba la primera casilla (Bulbasaur) detrás de cada imagen */
+:where([data-zone="pokemon"]) .art:not(img){display:block;background-image:url(/images/pokemon/artwork.webp);background-size:1500% 1500%;background-repeat:no-repeat}
 :where([data-zone="pokemon"]) .g1s{display:block;background-image:url(/images/pokemon/sprites-gen1.png);background-size:1600% 1000%;background-repeat:no-repeat;image-rendering:pixelated}
 
 /* tipos */

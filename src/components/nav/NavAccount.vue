@@ -1,14 +1,15 @@
 <template>
   <!-- Extremo derecho del nav: "Hazte Premium" (si no lo es) y la cuenta. -->
   <div class="account">
+    <LangSwitch />
     <template v-if="state.ready">
-      <RouterLink v-if="!isPremium" class="btn-prem" to="/premium" aria-label="Hazte Premium">
+      <RouterLink v-if="!isPremium" class="btn-prem" to="/premium" :aria-label="$t('account.getPremium')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z" /></svg>
-        <span class="lbl">Hazte Premium</span>
+        <span class="lbl">{{ $t("account.getPremium") }}</span>
       </RouterLink>
 
       <RouterLink v-if="!isLoggedIn && !onLoginPage" class="btn-ghost" :to="loginLink">
-        Iniciar sesión
+        {{ $t("account.login") }}
       </RouterLink>
 
       <div v-else-if="isLoggedIn" ref="menuBox" class="user">
@@ -32,9 +33,9 @@
               <span>{{ state.user.email }}</span>
               <span v-if="isPremium" class="tag-premium">Premium</span>
             </div>
-            <RouterLink class="menu-item" role="menuitem" to="/cuenta">Mi cuenta</RouterLink>
-            <RouterLink class="menu-item" role="menuitem" to="/cuenta/premium">{{ isPremium ? "Mi Premium" : "Premium" }}</RouterLink>
-            <button type="button" class="menu-item" role="menuitem" @click="onLogout">Cerrar sesión</button>
+            <RouterLink class="menu-item" role="menuitem" to="/cuenta">{{ $t("account.myAccount") }}</RouterLink>
+            <RouterLink class="menu-item" role="menuitem" to="/cuenta/premium">{{ isPremium ? $t("account.myPremium") : $t("account.premium") }}</RouterLink>
+            <button type="button" class="menu-item" role="menuitem" @click="onLogout">{{ $t("account.logout") }}</button>
           </div>
         </Transition>
       </div>
@@ -47,6 +48,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
+import LangSwitch from "@/components/nav/LangSwitch.vue";
 
 const { state, isLoggedIn, isPremium, displayName, logout } = useAuth();
 const route = useRoute();

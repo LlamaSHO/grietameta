@@ -19,9 +19,16 @@
           <div class="kp" style="--k: #7AD27A"><b>314</b><span>habilidades</span></div>
         </div>
       </div>
-      <div class="stage">
+      <div ref="stageEl" class="stage" :class="{ paused: !moving }" @pointerenter="hover = true" @pointerleave="hover = false" @focusin="hover = true" @focusout="hover = false">
         <div class="ring"></div>
         <div class="ring2"></div>
+        <svg :key="selected" class="dex-aperture" viewBox="0 0 300 300" aria-hidden="true" fill="none">
+          <circle cx="150" cy="150" r="115" stroke="#fff9d2" stroke-width="3" stroke-dasharray="1 9.036"/>
+          <g v-for="i in 6" :key="i" :transform="'rotate('+i*60+' 150 150)'">
+            <path d="M126 45Q150 39 174 45" stroke="#ffce49" stroke-width="2.5"/>
+            <path d="M145 48H155L150 54Z" fill="#fff5c3"/>
+          </g>
+        </svg>
         <div class="wheel"><span class="wb t-normal" style="--a: 0deg" title="Normal"><i class="tglyph"></i></span>
 <span class="wb t-fighting" style="--a: 20deg" title="Lucha"><i class="tglyph"></i></span>
 <span class="wb t-flying" style="--a: 40deg" title="Volador"><i class="tglyph"></i></span>
@@ -40,11 +47,18 @@
 <span class="wb t-dragon" style="--a: 300deg" title="Dragón"><i class="tglyph"></i></span>
 <span class="wb t-dark" style="--a: 320deg" title="Siniestro"><i class="tglyph"></i></span>
 <span class="wb t-fairy" style="--a: 340deg" title="Hada"><i class="tglyph"></i></span></div>
-        <img class="featured-art" :src="featured.image" width="520" height="520" decoding="async" fetchpriority="high" alt="">
+        <div class="gstage" :class="{ glitching }" aria-hidden="true">
+          <img class="featured-art" :src="featured.image" width="520" height="520" decoding="async" fetchpriority="high" alt="">
+          <template v-if="glitching">
+            <img class="gl gl-r" :src="featured.image" alt="">
+            <img class="gl gl-c" :src="featured.image" alt="">
+            <span class="gbars"><i></i><i></i><i></i><i></i></span>
+          </template>
+        </div>
         <div class="glabel">
-          <button type="button" aria-label="Pokémon anterior" @click="step(-1)">‹</button>
-          <span aria-live="polite"><b class="fd">{{ featured.name }}</b><small>{{ featured.note }}</small></span>
-          <button type="button" aria-label="Pokémon siguiente" @click="step(1)">›</button>
+          <button type="button" aria-label="Pokémon anterior" @click="manual(-1)">‹</button>
+          <span :aria-live="auto ? 'off' : 'polite'"><b class="fd">{{ featured.name }}</b><small>{{ featured.note }}</small></span>
+          <button type="button" aria-label="Pokémon siguiente" @click="manual(1)">›</button>
         </div>
         <div class="fc fc1"><img loading="lazy" decoding="async" src="/images/pokemon/mini-1.webp" alt=""><span><small>Pokédex</small><b>Los 1025</b><em>con dónde capturarlos</em></span></div>
         <div class="fc fc2"><img loading="lazy" decoding="async" src="/images/pokemon/mini-25.webp" alt=""><span><small>Gen I</small><b>Kanto al 100 %</b><em>151 por atrapar</em></span></div>
@@ -273,7 +287,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, toRaw } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, toRaw } from "vue";
 import { useGameData } from "@/composables/useGameData";
 import "@/assets/styles/games/pokemon.css";
 import PokeStatus from "@/components/pokemon/comun/PokeStatus.vue";
@@ -290,9 +304,76 @@ const highlights = [
 ];
 const selected = ref(0);
 const featured = computed(() => highlights[selected.value]);
-function step(delta) {
-  selected.value = (selected.value + delta + highlights.length) % highlights.length;
+
+/* Escena: la rueda gira y el Pokémon cambia solo cada CICLO ms con un glitch
+   corto (GLITCH ms; el cambio de imagen va a la mitad). Fuera de pantalla, con
+   la pestaña oculta, con el puntero o el foco encima o con movimiento
+   reducido, todo se para. Se detiene tras una vuelta o al usar ‹ ›. */
+const CICLO = 3500;
+const GLITCH = 460;
+const stageEl = ref(null);
+const glitching = ref(false);
+const hover = ref(false);
+const visible = ref(false);
+const tabVisible = ref(true);
+let remaining = highlights.length - 1;
+let requestId = 0;
+const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const moving = computed(() => !reduced && visible.value && tabVisible.value);
+let timer = 0;
+let swapTimer = 0;
+let endTimer = 0;
+let observer = null;
+
+const indexFrom = (delta) => (selected.value + delta + highlights.length) % highlights.length;
+
+async function step(delta) {
+  const id = ++requestId;
+  const next = indexFrom(delta);
+  if (reduced) { selected.value = next; return; }
+  const img = new Image();
+  img.src = highlights[next].image;
+  await img.decode().catch(() => {});
+  if (id !== requestId) return;
+  clearTimeout(swapTimer);
+  clearTimeout(endTimer);
+  glitching.value = true;
+  swapTimer = setTimeout(() => { selected.value = next; }, GLITCH / 2);
+  endTimer = setTimeout(() => { glitching.value = false; }, GLITCH);
 }
+
+function manual(delta) {
+  clearInterval(timer);
+  step(delta);
+}
+
+function tick() {
+  if (!moving.value || hover.value || glitching.value || document.documentElement.classList.contains('game-loading')) return;
+  step(1);
+  if (--remaining <= 0) clearInterval(timer);
+}
+
+const onVisibility = () => { tabVisible.value = document.visibilityState === "visible"; };
+
+onMounted(() => {
+  if (reduced) return;
+  onVisibility();
+  document.addEventListener("visibilitychange", onVisibility);
+  observer = new IntersectionObserver(([e]) => { visible.value = e.isIntersecting; }, { threshold: 0.15 });
+  if (stageEl.value) observer.observe(stageEl.value);
+  timer = setInterval(tick, CICLO);
+  // la siguiente imagen ya descargada para el primer cambio
+  new Image().src = highlights[1].image;
+});
+
+onBeforeUnmount(() => {
+  ++requestId;
+  clearInterval(timer);
+  clearTimeout(swapTimer);
+  clearTimeout(endTimer);
+  observer?.disconnect();
+  document.removeEventListener("visibilitychange", onVisibility);
+});
 
 const d0 = useGameData("/data/pokemon/home-meta.json");
 const sources = [d0];
@@ -336,10 +417,64 @@ const v = computed(() => {
 .stage{position:relative;flex:1 1 440px;max-width:540px;aspect-ratio:1;container-type:inline-size;animation:rise .9s .1s cubic-bezier(.2,.8,.2,1) both}
 .ring{position:absolute;inset:9%;border-radius:50%;background:conic-gradient(from 0deg,#A8A77A,#D3425F,#8FA8DD,#B567CE,#D97845,#C5B78C,#91C12F,#5269AD,#5A8EA2,#FF9D55,#4D90D5,#63BC5A,#F4D23C,#FA7179,#73CEC0,#0B6DC3,#5A5465,#EC8FE6,#A8A77A);-webkit-mask:radial-gradient(circle,transparent 63%,#000 63.5%,#000 70%,transparent 70.5%);mask:radial-gradient(circle,transparent 63%,#000 63.5%,#000 70%,transparent 70.5%);opacity:.9}
 .ring2{position:absolute;inset:20%;border-radius:50%;background:radial-gradient(circle,rgba(255,157,85,.35),rgba(255,90,95,.12) 50%,transparent 70%);border:1px dashed rgba(255,255,255,.15)}
-.wheel{position:absolute;inset:0}
+.wheel{position:absolute;inset:0;animation:spin 2.4s cubic-bezier(.16,.76,.26,1) both}
+.ring{animation:spin 2s ease-out reverse both}
+@keyframes spin{from{transform:rotate(-30deg)}to{transform:rotate(0)}}
+.dex-aperture {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .dex-aperture{animation:aperture 1.15s ease-out both}
+ .stage.paused .dex-aperture{animation-play-state:paused}
+}
+@keyframes aperture{
+ 0%{transform:scale(.62) rotate(-35deg);opacity:0}
+ 34%{opacity:.9}
+ 100%{transform:scale(1.09) rotate(5deg);opacity:0}
+}
+.stage.paused .ring,.stage.paused .wheel{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.ring,.wheel{animation:none}}
 .wb{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:var(--tx);box-shadow:0 6px 16px -4px rgba(0,0,0,.6),inset 0 -3px 0 rgba(0,0,0,.18);transform:rotate(var(--a)) translateY(-36.5cqw) rotate(calc(-1 * var(--a)))}
 .wb .tglyph{width:20px;height:20px;background:currentColor}
-.featured-art { position:absolute; left:13%; top:10%; width:74%; height:74%; object-fit:contain; }
+.gstage{position:absolute;left:13%;top:10%;width:74%;height:74%}
+.featured-art,.gl{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* glitch: solo existe mientras cambia el Pokémon (GLITCH ms en el script) */
+.glitching .featured-art{animation:g-main .46s steps(1,end) both}
+.gl{mix-blend-mode:screen;opacity:0;pointer-events:none}
+.gl-r{filter:sepia(1) saturate(9) hue-rotate(-48deg);animation:g-r .46s steps(1,end) both}
+.gl-c{filter:sepia(1) saturate(9) hue-rotate(150deg);animation:g-c .46s steps(1,end) both}
+@keyframes g-main{
+  0%{clip-path:inset(12% 0 58% 0);transform:translateX(-14px) skewX(-8deg)}
+  16%{clip-path:inset(48% 0 20% 0);transform:translateX(16px) skewX(6deg)}
+  32%{clip-path:inset(0 0 42% 0);transform:translateX(-6px)}
+  50%{clip-path:inset(30% 0 35% 0);transform:translateX(12px) skewX(-6deg)}
+  66%{clip-path:inset(70% 0 5% 0);transform:translateX(-18px) skewX(4deg)}
+  82%{clip-path:inset(5% 0 40% 0);transform:translateX(8px)}
+  100%{clip-path:none;transform:none}
+}
+@keyframes g-r{
+  0%{opacity:.9;transform:translate(9px,-2px);clip-path:inset(18% 0 44% 0)}
+  16%{opacity:.9;transform:translate(-11px,2px);clip-path:inset(56% 0 8% 0)}
+  32%{opacity:.6;transform:translate(5px,0);clip-path:inset(0 0 62% 0)}
+  50%{opacity:.9;transform:translate(-10px,1px);clip-path:inset(10% 0 52% 0)}
+  66%{opacity:.9;transform:translate(13px,-2px);clip-path:inset(62% 0 12% 0)}
+  82%{opacity:.7;transform:translate(-6px,0);clip-path:inset(28% 0 34% 0)}
+  100%{opacity:0}
+}
+@keyframes g-c{
+  0%{opacity:.9;transform:translate(-9px,2px);clip-path:inset(30% 0 30% 0)}
+  16%{opacity:.9;transform:translate(12px,-1px);clip-path:inset(8% 0 64% 0)}
+  32%{opacity:.6;transform:translate(-4px,0);clip-path:inset(46% 0 18% 0)}
+  50%{opacity:.9;transform:translate(10px,-1px);clip-path:inset(40% 0 22% 0)}
+  66%{opacity:.9;transform:translate(-14px,2px);clip-path:inset(4% 0 70% 0)}
+  82%{opacity:.7;transform:translate(7px,0);clip-path:inset(60% 0 10% 0)}
+  100%{opacity:0}
+}
+.gbars{position:absolute;inset:-4% -8%;pointer-events:none}
+.gbars i{position:absolute;left:0;right:0;height:var(--h,10px);top:var(--t,40%);background:linear-gradient(90deg,transparent,rgba(255,90,165,.85) 12%,rgba(91,140,255,.9) 50%,rgba(124,243,176,.85) 88%,transparent);mix-blend-mode:screen;opacity:0;animation:g-bar .46s steps(1,end) both;animation-delay:var(--d,0s)}
+.gbars i:nth-child(1){--t:22%;--h:6px}
+.gbars i:nth-child(2){--t:41%;--h:14px;--d:.06s}
+.gbars i:nth-child(3){--t:62%;--h:4px;--d:.12s}
+.gbars i:nth-child(4){--t:80%;--h:10px;--d:.03s}
+@keyframes g-bar{0%{opacity:.9;transform:translateX(-8%)}25%{opacity:0}45%{opacity:.8;transform:translateX(6%)}70%{opacity:.7;transform:translateX(10%)}85%,100%{opacity:0;transform:none}}
 .glabel { position:absolute; left:50%; bottom:-2%; transform:translateX(-50%); z-index:3; width:min(270px,90%); display:flex; align-items:center; justify-content:space-between; border:1px solid #363947; border-radius:16px; background:#10131c; }
 .glabel span { display:grid; text-align:center; }
 .glabel b { font-size:17px; }

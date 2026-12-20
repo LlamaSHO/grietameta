@@ -14,11 +14,13 @@ const categories = computed(() => request.data?.categorias.map(category => ({
   ...category, guides: guides.value.filter(guide => guide.categoria === category.id),
 })) ?? []);
 
-watch(() => request.status, async (status) => {
+watch([() => request.status, () => route.hash], async ([status]) => {
   if (status !== 'ready' || !route.hash) return;
   await nextTick();
-  document.getElementById(route.hash.slice(1))?.scrollIntoView();
-});
+  const target = document.getElementById(route.hash.slice(1));
+  if (target instanceof HTMLDetailsElement) target.open = true;
+  target?.scrollIntoView({ block: 'start' });
+}, { immediate: true });
 </script>
 
 <template>
@@ -30,6 +32,7 @@ watch(() => request.status, async (status) => {
         </nav>
         <h1>Sobrevive. <span>Construye.</span> Domina.</h1>
         <p>Guías prácticas para montar tu primera base, domesticar con cabeza y crear sistemas que te ahorren viajes. Pasos claros para ARK: Survival Evolved en The Island.</p>
+        <RouterLink class="journey-link" to="/ark/mi-primera-partida">Mi primera partida en The Island</RouterLink>
         <div class="hero-meta">
           <b v-if="guides.length">{{ guides.length }} guías paso a paso</b><b>Mapa: The Island</b><b>Supervivencia · PvE · PvP</b>
         </div>
@@ -92,3 +95,6 @@ watch(() => request.status, async (status) => {
 </template>
 
 <style scoped src="../../components/ark/guides.css"></style>
+<style scoped>
+.journey-link { display:inline-block; margin:14px 0; color:#c7ffdb; text-underline-offset:4px; font-weight:700; }
+</style>

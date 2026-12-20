@@ -47,9 +47,6 @@
           <button v-if="card.status === 'canceled'" type="button" class="pm-btn gold" :disabled="!!busy" :aria-busy="busy === 'reactivate'" @click="emit('reactivate')">
             {{ busy === "reactivate" ? "Abriendo…" : "Reactivar Premium" }}
           </button>
-          <button v-else type="button" class="pm-btn gold" :disabled="!!busy" :aria-busy="busy === 'switch'" @click="emit('switch')">
-            {{ busy === "switch" ? "Abriendo…" : card.switchText }}
-          </button>
           <button type="button" class="pm-btn" :disabled="!!busy" :aria-busy="busy === 'manage'" @click="emit('manage')">
             {{ busy === "manage" ? "Abriendo…" : "Gestionar pago y facturas" }}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6" /><line x1="20" y1="4" x2="11" y2="13" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
@@ -85,11 +82,11 @@ import PremiumCrown from "@/components/premium/PremiumCrown.vue";
 defineProps({
   // { status, pillText, title, planDemo, statusLine, statusDemo, priceBig, pricePer,
   //   trial: { day, total, pct, leftText, demo } | null, stats: [{ label, value, demo }],
-  //   switchText, confirmLine }
+  //   confirmLine }
   card: { type: Object, required: true },
-  busy: { type: String, default: "" }, // acción en curso: switch | manage | cancel | reactivate
+  busy: { type: String, default: "" }, // acción en curso: manage | cancel | reactivate
 });
-const emit = defineEmits(["switch", "manage", "cancel", "reactivate"]);
+const emit = defineEmits(["manage", "cancel", "reactivate"]);
 
 const confirming = ref(false);
 const yesBtn = ref(null);

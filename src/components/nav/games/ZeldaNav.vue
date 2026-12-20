@@ -1,12 +1,12 @@
 <template>
-  <RouterLink class="slink" :class="{ on: active === 'inicio' }" :to="home" @click="sameAnchor(home)">Inicio</RouterLink>
+  <RouterLink class="slink" :class="{ on: active === 'inicio' }" :to="home" @click="sameAnchor(home)">{{ $t("gnav.home") }}</RouterLink>
 
   <div v-for="menu in menus" :key="menu.id" class="dd zelda-dd" @pointerenter="hover($event, menu.id)"
     @pointerleave="leave($event)" @keydown.esc.stop.prevent="escapeMenu($event)">
     <button type="button" class="slink" :class="{ on: active === menu.id }"
       :aria-expanded="open === menu.id" :aria-controls="'zelda-nav-' + menu.id" @click="toggle(menu.id)">
       <GuideIcon :name="menu.icon" :size="16" />
-      {{ menu.title }}
+      {{ $t(menu.title) }}
       <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
@@ -15,7 +15,7 @@
       <div v-if="menu.id === 'mapa'" class="zelda-map-links">
         <RouterLink v-for="item in mapLinks" :key="item.title" :to="item.to" @click="chooseMap(item)">
           <span class="zelda-map-thumb" :class="{ deep: !item.layer }"><img :src="item.img" alt="" loading="lazy" decoding="async"></span>
-          <b>{{ item.title }}</b><small>{{ item.description }}</small>
+          <b>{{ $t(item.title) }}</b><small>{{ $t(item.description) }}</small>
         </RouterLink>
       </div>
       <div v-else class="zelda-guide-links">
@@ -24,14 +24,16 @@
           <span class="zelda-guide-icon"><GuideIcon :name="guide.icon" /></span>
           <span><b>{{ guide.title }}</b><small>{{ guide.short }}</small></span>
         </RouterLink>
-        <RouterLink :to="info" @click="sameAnchor(info)">Todas las guías</RouterLink>
+        <RouterLink :to="info" @click="sameAnchor(info)">{{ $t("gnav.zelda.allGuides") }}</RouterLink>
       </div>
     </div>
   </div>
-  <span class="zelda-status">En construcción</span>
+  <span class="zelda-status">{{ $t("status." + statusKey(game)) }}</span>
 </template>
 
 <script setup>
+import { CATALOG, statusKey } from "@/components/nav/gamesCatalog";
+const game = CATALOG.find(item => item.slug === "zelda-totk");
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import GuideIcon from "@/components/zelda/guides/GuideIcon.vue";
@@ -43,13 +45,13 @@ const route = useRoute();
 const home = { path: "/zelda", hash: "#inicio" };
 const info = { path: "/zelda", hash: "#info" };
 const menus = [
-  { id: "mapa", title: "Mapas", icon: "mapa" },
-  { id: "info", title: "Información", icon: "libro" },
+  { id: "mapa", title: "gnav.maps", icon: "mapa" },
+  { id: "info", title: "gnav.zelda.info", icon: "libro" },
 ];
 const mapLinks = [
-  { title: "Superficie", description: "120 santuarios · 838 semillas", layer: "surf", img: "/images/zelda/mapas/thumb-superficie.jpg", to: { path: "/zelda", hash: "#mapa", query: { capa: "superficie" } } },
-  { title: "Cielo", description: "32 santuarios · 37 semillas", layer: "sky", img: "/images/zelda/mapas/thumb-cielo.jpg", to: { path: "/zelda", hash: "#mapa", query: { capa: "cielo" } } },
-  { title: "Profundidades", description: "Guía de las 120 raíces de luz", img: "/images/zelda/mapas/thumb-superficie.jpg", to: { path: "/zelda/raices" } },
+  { title: "gnav.zelda.surface", description: "gnav.zelda.surfaceDesc", layer: "surf", img: "/images/zelda/mapas/thumb-superficie.jpg", to: { path: "/zelda", hash: "#mapa", query: { capa: "superficie" } } },
+  { title: "gnav.zelda.sky", description: "gnav.zelda.skyDesc", layer: "sky", img: "/images/zelda/mapas/thumb-cielo.jpg", to: { path: "/zelda", hash: "#mapa", query: { capa: "cielo" } } },
+  { title: "gnav.zelda.depths", description: "gnav.zelda.depthsDesc", img: "/images/zelda/mapas/thumb-superficie.jpg", to: { path: "/zelda/raices" } },
 ];
 const open = ref(null);
 const visibleSection = ref(null);

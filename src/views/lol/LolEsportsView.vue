@@ -4,12 +4,17 @@
        14 de noviembre de 2026). -->
   <div class="es lol-page">
     <main class="wrap es-main">
-      <header class="season-title"><h1 class="disp">Temporada de eSports <em>2026</em></h1><small>Datos de ejemplo · Archivo del 14 de noviembre</small></header>
+      <header class="season-title"><h1 class="disp">Temporada de eSports <em>2026</em></h1><small>{{ $t('gnav.lol.development') }} · Datos de ejemplo · Archivo del 14 de noviembre</small></header>
 
       <p v-if="feed.status === 'loading'" class="loading">Cargando el calendario…</p>
       <p v-else-if="feed.status === 'error'" class="loading">No se han podido cargar los datos de eSports. <button type="button" class="spoiler" @click="feed.reload()">Reintentar</button></p>
 
       <template v-else-if="data">
+        <section v-if="searchedTeam" class="split card" aria-label="Equipo seleccionado">
+          <h2 class="pane-title">{{ searchedTeam.name }} · {{ searchedTeam.league }}</h2>
+          <p>Plantilla del archivo</p>
+          <ul><li v-for="p in searchedTeam.players" :key="p.nick">{{ p.nick }} · {{ p.role }}</li></ul>
+        </section>
         <ol class="timeline" aria-label="Línea de la temporada">
           <li v-for="t in TIMELINE" :key="t[0] + t[1]" :class="{ current: t[2] }" :aria-current="t[2] ? 'step' : null">
             <b>{{ t[0] }}</b><small>{{ t[1] }}</small><em v-if="t[2]">Fase actual · Final</em>
@@ -201,6 +206,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useGameData } from "@/composables/useGameData";
 import "@/components/lol/lol.css";
 
@@ -237,6 +243,14 @@ function changeLeague(l) {
   club.value = null;
   openId.value = null;
 }
+
+const route = useRoute();
+const searchedTeam = computed(() => typeof route.query.equipo === "string" ? data.value?.teams?.[route.query.equipo] : null);
+watch([() => route.query.liga, () => route.query.equipo, data], ([l, team, d]) => {
+  if (!d || typeof l !== "string" || !Object.hasOwn(d.regions || {}, l)) return;
+  changeLeague(l);
+  if (typeof team === "string" && d.splits?.[l]?.slice(1).includes(team)) club.value = team;
+}, { immediate: true });
 
 // --- datos ---
 const teams = computed(() => {

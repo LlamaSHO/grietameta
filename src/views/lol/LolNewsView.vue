@@ -4,7 +4,7 @@
   <div class="news lol-page">
     <LolPageHead crumb="Noticias" lede="Mercado de fichajes, rumores, cambios de formato y lo que cuenta Riot sobre el juego, en un solo sitio.">
       <template #title>Noticias de <em>League of Legends</em></template>
-      <template #scope><span class="criterion">Fuentes: {{ data?.fuentes || "Sheep Esports y la sección «Desarrollo» de Riot" }} · Datos de ejemplo</span></template>
+      <template #scope><span class="criterion">Fuentes: {{ data?.fuentes || "Sheep Esports y la sección «Desarrollo» de Riot" }} · {{ $t('gnav.lol.development') }} · Datos de ejemplo</span></template>
     </LolPageHead>
 
     <div class="wrap news-wrap">

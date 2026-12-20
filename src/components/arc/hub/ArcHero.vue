@@ -18,6 +18,20 @@
         <span class="rays" aria-hidden="true"></span>
         <RouterLink class="frame" :to="boss ? { name: 'arc-enemies', query: { ver: boss.id } } : { name: 'arc-enemies' }" :aria-label="`${boss?.name || 'The Queen'}: ver su ficha`">
           <img :src="boss?.img || '/images/arc-raiders/bots/arc_the_queen.webp'" :alt="`${boss?.name || 'The Queen'}, jefe ARC`" width="640" height="400">
+          <svg class="telemetry" viewBox="0 0 320 200" stroke="currentColor" fill="none" stroke-width=".8" aria-hidden="true">
+            <g opacity=".55" stroke-dasharray="2 6">
+              <path d="M0 94H320M164 0V200"/>
+              <circle cx="164" cy="94" r="65"/>
+            </g>
+            <g class="lock">
+              <path d="M121 71V51H141M187 51H207V71M207 117V137H187M141 137H121V117" stroke-width="1.7"/>
+              <circle cx="164" cy="94" r="30" stroke-dasharray="42 5.12"/>
+              <path d="M164 59v10m0 50v10m-35-35h10m50 0h10"/>
+              <circle cx="164" cy="94" r="2" fill="currentColor"/>
+            </g>
+            <path d="M207 51L234 24H284"/>
+            <g fill="currentColor"><rect v-for="n in 6" :key="n" :x="231+7*n" y="16" width="3" height="4"/></g>
+          </svg>
           <span class="scan" aria-hidden="true"></span>
           <span class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span class="tagx">
@@ -137,7 +151,7 @@ function goTo(id) {
   top: -80px;
   height: 80px;
   background: linear-gradient(180deg, transparent, rgba(242, 138, 30, 0.16), transparent);
-  animation: arc-scan 4s linear both;
+  animation: arc-scan 2.7s ease-out both;
 }
 .shot .hud { position: absolute; inset: 14px; pointer-events: none; }
 .shot .hud i { position: absolute; width: 22px; height: 22px; border: 0 solid var(--arc-yellow); }
@@ -196,4 +210,15 @@ function goTo(id) {
   .shot .tagx { left: 14px; bottom: 14px; max-width: calc(100% - 28px); padding: 10px 12px; }
   .shot .tagx b { font-family: var(--font-brand); font-size: 20px; }
 }
+
+.telemetry {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--arc-yellow);opacity:0}
+.lock {transform-origin:164px 94px}
+@media(prefers-reduced-motion:no-preference){
+ .telemetry{animation:identify 3.3s ease-out both}
+ .lock{animation:lock-on 1.7s cubic-bezier(.24,.74,.36,1) both}
+ .frame:focus-visible .telemetry,.frame:hover .telemetry{animation:none;opacity:.65}
+}
+@keyframes identify{0%,100%{opacity:0}22%,74%{opacity:.9}}
+@keyframes lock-on{from{transform:translate(37px,-14px) scale(1.6) rotate(-25deg)}}
+@media(prefers-reduced-motion:reduce){.shot .scan{display:none}.shot .frame:hover img{transform:none}}
 </style>

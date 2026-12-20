@@ -26,8 +26,8 @@
       </h1>
       <p class="lead">
         {{ trial
-          ? "Ya navegas sin anuncios en LoL, ARC Raiders y Zelda. No se te cobrará nada hasta que acabe la prueba y puedes cancelar cuando quieras."
-          : "Tu suscripción está activa. Ya navegas sin anuncios en LoL, ARC Raiders y Zelda y puedes elegir tus avisos por juego." }}
+          ? "Ya navegas sin anuncios en todos los juegos proporcionados. No se te cobrará nada hasta que acabe la prueba y puedes cancelar cuando quieras."
+          : "Tu suscripción está activa. Ya navegas sin anuncios en todos los juegos proporcionados y puedes elegir tus avisos por juego." }}
       </p>
 
       <div class="sum">
@@ -74,9 +74,9 @@
             <b>Vuelve a tu juego</b>
             <span>Ya sin anuncios en todas las páginas.</span>
             <div class="games">
-              <RouterLink to="/lol" aria-label="League of Legends"><img src="/images/games/logo-lol.png" alt=""></RouterLink>
-              <RouterLink to="/arc-raiders" aria-label="ARC Raiders"><img src="/images/games/logo-arc.png" alt=""></RouterLink>
-              <RouterLink to="/zelda" aria-label="Zelda: Tears of the Kingdom"><img src="/images/games/logo-zelda.png" alt=""></RouterLink>
+              <RouterLink v-for="game in GAME_NAVS" :key="game.home" :to="game.home" :aria-label="game.name">
+                <img :src="game.logo" alt="">
+              </RouterLink>
             </div>
           </div>
           <RouterLink class="step" :to="{ name: 'account-premium' }">
@@ -96,6 +96,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useAuth, whenAuthReady } from "@/composables/useAuth";
+import { GAME_NAVS } from "@/components/nav/games";
 import GmMark from "@/components/brand/GmMark.vue";
 import PmNotice from "@/components/premium/PmNotice.vue";
 import { readSubscription } from "@/components/premium/subscription.js";
@@ -461,6 +462,7 @@ a.step:hover .go {
 }
 .games {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 10px;
 }

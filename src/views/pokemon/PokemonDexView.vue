@@ -499,3 +499,10 @@ const v = computed(() => {
 .fsw-b.on{border-color:transparent;background:linear-gradient(90deg,#FFCB3D,#FF5AA5,#5B8CFF);color:#0B0E1A}
 @media (prefers-reduced-motion:reduce){.md-scr .mgs.big,.md-scr.is-mega::before{animation:none}}
 </style>
+
+<style scoped>
+@media(prefers-reduced-motion:no-preference){
+ .dhead h1{animation:dex-title .45s ease-out both}
+}
+@keyframes dex-title{from{opacity:0;transform:translateY(8px)}}
+</style>

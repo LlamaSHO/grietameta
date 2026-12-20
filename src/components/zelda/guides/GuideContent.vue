@@ -128,11 +128,11 @@ const batch = 40;
 const option = (value, label) => ({ value, label });
 const all = option("", "Todos");
 const layers = [all, option("superficie", "Superficie"), option("cielo", "Cielo")];
-const kinds = [all, option("p", "Principales"), option("a", "Aventuras"), option("s", "Secundarias")];
+const kinds = [all, option("p", "Principales"), option("a", "Aventuras"), option("s", "Secundarias"), option("t", "Santuario"), option("x", "Extra")];
 const types = [all, ...["Normal", "Elemento", "Habilidad", "Enemigos"].map((value) => option(value, value))];
 const states = [all, option("todo", "Pendientes"), option("done", "Hechos")];
 const layerClass = { superficie: "s", cielo: "k", profundidades: "d" };
-const questLabels = { p: "Principal", a: "Aventura", s: "Secundaria" };
+const questLabels = { p: "Principal", a: "Aventura", s: "Secundaria", t: "Santuario", x: "Extra" };
 
 const query = ref("");
 const layer = ref("");

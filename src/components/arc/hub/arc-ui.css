@@ -235,7 +235,7 @@
   height: 6px;
   border-radius: 50%;
   background: currentColor;
-  animation: arc-blink 1.4s infinite;
+  animation: arc-blink 1.4s 2;
 }
 .arc-ui .t-ext { color: #FF6B5B; background: rgba(229, 55, 43, 0.16); }
 .arc-ui .t-cri { color: #FFA24A; background: rgba(242, 138, 30, 0.16); }
@@ -308,3 +308,8 @@
   }
 }
 @keyframes arc-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+@media(prefers-reduced-motion:no-preference){
+ .arc-ui :is(.items-intro,.cm-head,.ce-head) h1{animation:arc-signal .48s ease-out both}
+}
+@keyframes arc-signal{from{transform:translateX(-12px);opacity:0}}

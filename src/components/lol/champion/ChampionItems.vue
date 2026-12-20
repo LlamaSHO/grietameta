@@ -20,7 +20,8 @@
           <BuildItems :items="build.situational" size="lg" />
         </div>
       </div>
-      <p class="bnote">Basado en {{ fmtInt(build.sampleGames) }} partidas analizadas de todos los rangos.</p>
+      <p v-if="build.note" class="bnote">{{build.note}}</p>
+      <p v-else class="bnote">Basado en {{ fmtInt(build.sampleGames) }} partidas analizadas de todos los rangos.</p>
     </template>
     <p v-else class="loading">{{ emptyText }}</p>
   </section>

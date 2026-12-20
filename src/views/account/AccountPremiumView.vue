@@ -12,7 +12,7 @@
       Estás viendo una vista previa con datos de ejemplo. Los botones simulan las acciones y no se guarda nada.
     </PmNotice>
 
-    <SubscriptionCard :card="card" :busy="busy" @switch="onSwitch" @manage="onManage" @cancel="onCancel" @reactivate="onReactivate">
+    <SubscriptionCard :card="card" :busy="busy" @manage="onManage" @cancel="onCancel" @reactivate="onReactivate">
       <PmNotice v-if="actionMsg" :type="actionMsg.type" class="act-msg">{{ actionMsg.text }}</PmNotice>
     </SubscriptionCard>
 
@@ -102,7 +102,6 @@ const PREVIEW_OPTIONS = [
   { id: "sin", label: "Sin Premium" },
 ];
 const preview = ref(IS_DEV && PREVIEW_OPTIONS.some((o) => o.id && o.id === route.query.estado) ? route.query.estado : null);
-const previewPlan = ref("yearly");
 function setPreview(id) {
   preview.value = id;
   actionMsg.value = null;
@@ -115,7 +114,7 @@ const sub = computed(() => {
   if (!preview.value) return readSubscription(state.profile);
   const status = { activa: "active", prueba: "trialing", cancelada: "canceled", sin: "none" }[preview.value];
   // La prueba gratis solo existe con el plan mensual (api/create-checkout-session).
-  const plan = status === "none" ? null : status === "trialing" ? "monthly" : previewPlan.value;
+  const plan = status === "none" ? null : "monthly";
   return { status, plan, since: null, periodEnd: null, trialEnd: null, cardLast4: null, preview: true };
 });
 
@@ -128,14 +127,14 @@ const card = computed(() => {
       status: "none",
       pillText: "Sin Premium",
       title: "Plan Gratis",
-      statusLine: "Navegas con anuncios. Con Premium los quitas en LoL, ARC Raiders y Zelda y recibes avisos de cada parche.",
+      statusLine: "Navegas con anuncios. Con Premium los quitas en todos los juegos proporcionados y recibes avisos de cada parche.",
       priceBig: "0€",
       pricePer: "siempre",
       trial: null,
       stats: [
         { label: "Plan", value: "Gratis" },
         { label: "Cuenta creada", value: created ? shortDate(created) : "—" },
-        { label: "Premium", value: `Desde ${PLANS.yearly.perMonth}/mes` },
+        { label: "Premium", value: `${PLANS.monthly.perMonth}/mes` },
       ],
     };
   }
@@ -186,7 +185,6 @@ const card = computed(() => {
       { label: trialing ? "Primer cobro" : canceled ? "Termina el" : "Próximo cobro", value: end, demo: demo.end },
       { label: "Premium desde", value: shortDate(since), demo: demo.since },
     ],
-    switchText: yearly ? "Cambiar a mensual" : "Cambiar a anual (-33%)",
     confirmLine: trialing
       ? `No se te cobrará nada y Premium termina el ${end}.`
       : `Seguirás teniendo Premium hasta el ${end}. Después volverás a ver anuncios y se apagarán los avisos.`,
@@ -229,20 +227,6 @@ function soon(target) {
 }
 const openPortal = () => soon(portalMsg);
 
-function onSwitch() {
-  if (preview.value) {
-    // En prueba el plan es siempre el mensual: pasar al anual termina la prueba.
-    const wasTrial = preview.value === "prueba";
-    previewPlan.value = wasTrial || previewPlan.value === "monthly" ? "yearly" : "monthly";
-    if (wasTrial) preview.value = "activa";
-    actionMsg.value = {
-      type: "ok",
-      text: `Simulado: ahora tienes el plan ${PLANS[previewPlan.value].name.toLowerCase()}.${wasTrial ? " La prueba gratis es solo del mensual, así que termina." : ""}`,
-    };
-    return;
-  }
-  soon(actionMsg);
-}
 const onManage = () => soon(actionMsg);
 function onCancel(done) {
   done?.();

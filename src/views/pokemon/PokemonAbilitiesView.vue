@@ -336,3 +336,10 @@ const v = computed(() => {
   .rmon .spr{width:84px;height:84px}
 }
 </style>
+
+<style scoped>
+@media(prefers-reduced-motion:no-preference){
+ .ahead h1{animation:dex-title .45s ease-out both}
+}
+@keyframes dex-title{from{opacity:0;transform:translateY(8px)}}
+</style>

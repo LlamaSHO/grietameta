@@ -222,7 +222,7 @@ defineExpose({
   height: 8px;
   border-radius: 50%;
   background: #2fb45a;
-  animation: am-blink 1.6s infinite;
+  animation: am-blink 1.6s 2;
 }
 .vhint,
 .vnote {

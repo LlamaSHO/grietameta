@@ -34,6 +34,7 @@ defineProps({
 .sp { display: block; width: 100%; height: 100%; border-radius: inherit; background-repeat: no-repeat; }
 .sp.cs { background-image: url(/images/lol/campeones.webp); background-size: 1400% 1300%; }
 .sp.ms { background-image: url(/images/lol/iconos.webp); background-size: 1000% 700%; }
+.ic:not(:hover):not(:focus-within) .tt { display:none; }
 .tt {
   position: absolute;
   bottom: calc(100% + 12px);

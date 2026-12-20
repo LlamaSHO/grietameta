@@ -23,7 +23,14 @@
         <div><dt class="sc">2010–2018</dt><dd>de Kino a Tag der Toten</dd></div>
       </dl>
     </div>
+    <div class="dusk" aria-hidden="true">
+      <span class="beam"></span>
+      <i v-for="i in 24" :key="i" :style="{'--x':(i*41%100)+'%', '--delay':(i*17%60)/10+'s', '--travel':-(42+i*13%98)+'px'}"></i>
+    </div>
     <CodRunners />
+    <svg class="rubble" viewBox="0 0 1200 42" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#0b0908" d="M0 7l34 4 4 6 80 2 22 5 38-5 74 7 28-4 60 6 34-8 7 6 184-2 23 5 58-3 23 4 166-8 31 5 95-7 12-10 42 13 43-7 83 3 14-7 45-5v50H0z"/>
+    </svg>
     <span class="hz" aria-hidden="true"></span>
   </section>
 </template>
@@ -31,3 +38,17 @@
 <script setup>
 import CodRunners from "./CodRunners.vue";
 </script>
+
+<style scoped>
+.dusk,.rubble{position:absolute;inset:auto 0 0;width:100%;pointer-events:none}
+.rubble{height:25px}
+.dusk{height:180px;background:radial-gradient(ellipse at 68% 115%,#c64c253f,transparent 58%)}
+.dusk i{position:absolute;bottom:2px;left:var(--x);height:4px;width:2px;background:#ffb36b;box-shadow:0 0 5px #ff6130;opacity:0}
+.beam{position:absolute;bottom:0;left:55%;width:30%;height:230%;transform-origin:top;background:linear-gradient(180deg,#c8e9ff2e,transparent);clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .dusk i{animation:ember 3.8s var(--delay) ease-out both}
+ .beam{animation:sweep 7s .9s ease-in-out both}
+}
+@keyframes ember{0%,100%{opacity:0}24%{opacity:.92}to{transform:translate(54px,var(--travel)) rotate(36deg)}}
+@keyframes sweep{0%,100%{opacity:0}0%{transform:rotate(45deg)}30%,66%{opacity:.85}100%{transform:rotate(-39deg)}}
+</style>

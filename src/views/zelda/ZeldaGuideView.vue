@@ -12,6 +12,10 @@
             <span aria-current="page">{{ guide.title }}</span>
           </nav>
           <h1 class="serif">{{ guide.h1 }}</h1>
+          <svg class="guide-seal" :key="guide.title" width="172" height="22" viewBox="0 0 172 22" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M0 11H70M102 11H172M74 11L86 1L98 11L86 21Z"/>
+            <circle cx="86" cy="11" r="5"/><path d="M82 11L86 7L90 11L86 15Z" fill="currentColor"/>
+          </svg>
           <p class="lead">{{ guide.desc }}</p>
         </div>
         <div class="gprog" aria-label="Tu progreso">
@@ -79,3 +83,13 @@ watch(guide, async (item) => {
   }
 }, { immediate: true });
 </script>
+
+<style scoped>
+.guide-seal{display:block;color:#9be2c4;margin:8px 0}
+@media(prefers-reduced-motion:no-preference){
+ .guide-seal{animation:inscribe 1.2s ease-out both;stroke-dasharray:190}
+ .gprog{animation:reveal-progress .54s ease-out both}
+}
+@keyframes inscribe{from{stroke-dashoffset:190;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes reveal-progress{from{opacity:0;transform:translateY(7px)}}
+</style>

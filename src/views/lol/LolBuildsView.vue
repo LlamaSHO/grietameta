@@ -7,7 +7,7 @@
       <template #title>Builds de <em>campeones</em></template>
       <template #scope>
         <span class="patch">Parche {{ patch.label }}</span>
-        <span>EUW · Solo/dúo · {{ patch.real ? "Partidas reales" : "Datos ilustrativos" }}</span>
+        <span>EUW · Solo/dúo · {{ patch.real ? "Partidas reales" : "Sin estadísticas" }}</span>
       </template>
     </LolPageHead>
 

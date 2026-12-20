@@ -21,6 +21,7 @@
 // proyecto → Cuentas de servicio → Generar nueva clave privada. Ese archivo NO
 // se sube al repositorio.
 
+import { isPublicDataset } from './catalogo-publico.mjs';
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
@@ -59,6 +60,7 @@ let uploaded = 0;
 
 for (const file of files) {
   const id = path.relative(ROOT, file).replace(/\\/g, "/").replace(/\.json$/, "");
+  if (!isPublicDataset(id)) continue;
   if (only.length && !only.includes(id)) continue;
   // Se normaliza (y se valida) el JSON: sin espacios de sobra.
   const text = JSON.stringify(JSON.parse(await readFile(file, "utf8")));

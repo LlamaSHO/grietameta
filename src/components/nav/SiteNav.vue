@@ -5,7 +5,7 @@
   <header class="site-nav" :class="{ 'menus-closed': menusClosed }" @mouseenter="menusClosed = false" @mouseleave="menusClosed = false">
     <div class="wrap bar-in">
       <div class="nav-l">
-        <RouterLink class="brand" to="/" aria-label="GrietaMeta, inicio">
+        <RouterLink class="brand" to="/" :aria-label="$t('nav.home')">
           <GmMark :size="26" />
           <span class="brand-name">GRIETA<span>META</span></span>
         </RouterLink>
@@ -19,12 +19,13 @@
       <NavAccount />
     </div>
 
-    <nav v-if="gameNav" class="sub" :aria-label="`Secciones de ${gameNav.name}`">
+    <nav v-if="gameNav" class="sub" :aria-label="$t('nav.sections', { name: gameNav.name })">
       <div class="wrap sub-in">
         <RouterLink class="gchip" :to="gameNav.home">
           <img :src="gameNav.logo" alt="">
           <span>{{ gameNav.name }}</span>
         </RouterLink>
+        <GameFavorites />
         <component :is="gameNav.component" />
       </div>
     </nav>
@@ -35,6 +36,7 @@
 import { computed, ref, watch, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 import GmMark from "@/components/brand/GmMark.vue";
+import GameFavorites from './GameFavorites.vue';
 import GamesMenu from "@/components/nav/GamesMenu.vue";
 import GameSearch from "@/components/GameSearch.vue";
 import NavAccount from "@/components/nav/NavAccount.vue";

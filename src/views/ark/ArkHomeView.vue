@@ -1,12 +1,22 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useGameData } from '@/composables/useGameData';
 import ArkDataState from '@/components/ark/ArkDataState.vue';
 import ArkFeaturedCreatures from '@/components/ark/ArkFeaturedCreatures.vue';
+import ArkMapViewer from '@/components/ark/ArkMapViewer.vue';
 import { maps } from '@/components/ark/homeData';
 
 const catalogue = useGameData('/data/ark/criaturas.json');
 const selectedMap = ref(maps[0]);
+// Mapa abierto en el visor (null = cerrado).
+const viewing = ref(null);
+
+function openMap(map) {
+  selectedMap.value = map;
+  viewing.value = map;
+}
+const chapter = ref(0);
+const scenes = ['rex','superviviente','bioluz','secuoyas','bosque','jinetes'];
 const sections = [
   { title: 'Criaturas', to: '/ark/criaturas', image: 'raptores', note: '933 en el bestiario', text: 'Doma, comida, montura y en qué mapa vive cada una' },
   { title: 'Mapas', to: '/ark#mapas', image: 'secuoyas', note: '12 mapas', text: 'Biomas, cuevas, recursos y criaturas exclusivas' },
@@ -22,21 +32,41 @@ const story = [
   ['Genesis: Part 1', 'La simulación de HLN-A y sus misiones.', '#3e92e0'],
   ['Genesis: Part 2', 'La nave colonia y el final de la historia.', '#e0493a'],
 ];
+const chapters = story.map(([name, text], index) => ({
+  ...maps.find(map => map.name === name), text, scene: scenes[index],
+}));
+const island = computed(() => chapters[chapter.value]);
 </script>
 
 <template>
   <div class="ark dosier">
-    <section class="hero-b">
-      <i class="fern" aria-hidden="true"></i><i class="fern r" aria-hidden="true"></i>
-      <div class="wrap">
-        <div>
-          <span class="kk">Notas de un superviviente</span>
-          <h1>El diario<br>del ARK</h1>
-          <p>Cada criatura con su dosier: qué come, cómo se doma y para qué sirve. Apuntes de campo para no morir la primera noche.</p>
-          <span class="note">933 criaturas · 12 mapas · 1 objetivo: sobrevivir</span>
+    <section class="expedition" aria-label="Historia de ARK">
+      <div class="chapter" :key="island.name">
+        <img class="terrain" :src="'/images/ark/fondos/'+island.scene+'.webp'" alt="" fetchpriority="high">
+        <div class="intro">
+          <span>Historia de ARK / Capítulo 0{{ chapter+1 }}</span>
+          <h1>{{ island.name }}</h1>
+          <p>{{ island.text }}</p>
+          <div class="actions">
+            <RouterLink class="start" to="/ark/mi-primera-partida">Mi primera partida</RouterLink>
+            <RouterLink :to="{ name:'ark-creatures', query:{ mapa:island.name } }">Explorar criaturas</RouterLink>
+          </div>
         </div>
-        <div class="book"><img src="/images/ark/dosieres/rex.webp" alt="Dosier del Rex"></div>
+        <button
+          type="button"
+          class="map"
+          aria-haspopup="dialog"
+          :aria-label="'Ampliar el mapa de '+island.name"
+          :style="{backgroundPosition:island.position}"
+          @click="viewing = island"
+        ></button>
       </div>
+      <nav class="chapters" aria-label="Elige un capítulo">
+        <button v-for="(item,i) in chapters" :key="item.name" :aria-pressed="chapter===i" @click="chapter=i">
+          <i :style="{backgroundPosition:item.position}" aria-hidden="true"></i>
+          <span><small>0{{i+1}}</small>{{item.name}}</span>
+        </button>
+      </nav>
     </section>
 
     <section class="wrap blk" aria-labelledby="ark-sections">
@@ -62,13 +92,24 @@ const story = [
 
     <div class="leaf-div" aria-hidden="true">❦</div>
     <section id="mapas" class="wrap blk" aria-labelledby="ark-maps">
-      <header class="bh"><span class="kk">Los mapas</span><h2 id="ark-maps">Doce ARK para sobrevivir</h2></header>
+      <header class="bh">
+        <span class="kk">Los mapas</span><h2 id="ark-maps">Doce ARK para sobrevivir</h2>
+        <p>Abre un mapa para verlo en grande, acercarte y pasar a sus criaturas o a los recursos.</p>
+      </header>
       <div class="mps">
-        <button v-for="map in maps" :key="map.name" type="button" class="mp" :aria-pressed="selectedMap === map" @click="selectedMap = map">
+        <button
+          v-for="map in maps"
+          :key="map.name"
+          type="button"
+          class="mp"
+          aria-haspopup="dialog"
+          :aria-current="selectedMap === map ? 'true' : undefined"
+          @click="openMap(map)"
+        >
           <i :style="{ backgroundPosition: map.position }" aria-hidden="true"></i><b>{{ map.name }}</b>
         </button>
       </div>
-      <p class="mpd" aria-live="polite"><b>{{ selectedMap.name }}</b> · {{ selectedMap.description }}</p>
+      <p class="mpd"><b>{{ selectedMap.name }}</b> · {{ selectedMap.description }}</p>
     </section>
 
     <div class="leaf-div" aria-hidden="true">❦</div>
@@ -79,11 +120,10 @@ const story = [
       </ol>
       <p class="hist-nota">The Center, Ragnarok, Valguero, Crystal Isles, Lost Island y Fjordur son mapas gratuitos: juégalos cuando quieras.</p>
     </section>
+
+    <ArkMapViewer v-if="viewing" :key="viewing.name" :map="viewing" @close="viewing = null" />
   </div>
 </template>
 
 <style scoped src="../../components/ark/home.css"></style>
-<style scoped>
-.fern { left: -10px; bottom: -40px; }
-.fern.r { left: auto; right: -10px; }
-</style>
+<style scoped src="../../components/ark/expedition.css"></style>

@@ -39,9 +39,9 @@
 
 .cdp .zh{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid rgba(236,228,214,.1)}
 .cdp .zh-bg{position:absolute;inset:0;z-index:-1}
-.cdp .zh-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:cod-zoomSlow 20s ease-out forwards}
+.cdp .zh-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:cod-zoomSlow 5s ease-out forwards}
 .cdp .zh-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,11,.92) 10%,rgba(10,10,11,.45) 48%,rgba(10,10,11,.1)),linear-gradient(0deg,#0A0A0B 2%,rgba(10,10,11,0) 40%),rgba(10,10,11,.34)}
-.cdp .fog{position:absolute;left:-10%;right:-10%;bottom:-10%;height:55%;background:radial-gradient(50% 60% at 30% 70%,rgba(79,216,255,.12),transparent 70%),radial-gradient(40% 50% at 75% 80%,rgba(255,122,26,.12),transparent 70%);animation:cod-fogMove 12s ease-out forwards}
+.cdp .fog{position:absolute;left:-10%;right:-10%;bottom:-10%;height:55%;background:radial-gradient(50% 60% at 30% 70%,rgba(79,216,255,.12),transparent 70%),radial-gradient(40% 50% at 75% 80%,rgba(255,122,26,.12),transparent 70%);animation:cod-fogMove 6s ease-out forwards}
 @keyframes cod-zoomSlow{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes cod-fogMove{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
 .cdp .still .zh-bg img,.cdp .still .fog{animation:none}
@@ -205,7 +205,7 @@
 @media (max-width:760px){.cdp .sg-i{grid-template-columns:1fr}.cdp .sg-img{min-height:160px}.cdp .sg-img::after{background:linear-gradient(0deg,rgba(18,17,16,.95),transparent 60%)}.cdp .chaos-g,.cdp .crew ul,.cdp .keys{grid-template-columns:1fr}.cdp .cx{grid-template-columns:120px minmax(0,1fr)}.cdp .ch-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.cdp .sg-c h3{font-size:24px}}
 /* gm-carrera: los supervivientes huyen por la cabecera */
 .cdp .zh-run{position:absolute;left:0;right:0;bottom:8px;height:112px;overflow:hidden;pointer-events:none;z-index:0}
-.cdp .zh-run svg{position:absolute;left:0;bottom:0;overflow:visible;animation:cod-zrCross 16s linear 1.2s 1 both;transform:translateX(-480px)}
+.cdp .zh-run svg{position:absolute;left:0;bottom:0;overflow:visible;animation:cod-zrCross 8.8s linear 1.2s 1 both;transform:translateX(-480px)}
 .cdp .zh-run .bd,.cdp .zh-run rect{fill:#080706}
 .cdp .zh-run .gun{fill:#151210}
 .cdp .zh-run .eye{fill:#FFB347}
@@ -221,7 +221,7 @@
 .cdp .zl-f{animation:cod-zwA 1s ease-in-out 10 alternate}
 .cdp .zl-b{animation:cod-zwB 1s ease-in-out 10 alternate}
 .cdp .za{transform-origin:5% 50%;animation:cod-zaArm 1s ease-in-out 10 alternate}
-@keyframes cod-zrCross{0%{transform:translateX(-480px)}55%{transform:translateX(calc(100vw + 40px))}100%{transform:translateX(calc(100vw + 40px))}}
+@keyframes cod-zrCross{0%{transform:translateX(-480px)}100%{transform:translateX(calc(100vw + 40px))}}
 @keyframes cod-rnBob{from{transform:rotate(9deg) translateY(0)}to{transform:rotate(11deg) translateY(-3px)}}
 @keyframes cod-swA{from{transform:rotate(-38deg)}to{transform:rotate(34deg)}}
 @keyframes cod-swB{from{transform:rotate(34deg)}to{transform:rotate(-38deg)}}
@@ -248,3 +248,12 @@
 .cdp :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #FF9A3D;outline-offset:2px}
 .cdp ::selection{background:color-mix(in srgb,#FF9A3D 38%,transparent);color:#fff}
 @media (prefers-reduced-motion:reduce){.cdp *,.cdp *::before,.cdp *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+@media(prefers-reduced-motion:no-preference){
+ .cdp .gh-t .kicker{display:inline-block;animation:cod-stamp .52s ease-out both}
+}
+@keyframes cod-stamp{from{opacity:0;transform:translateX(-20px) skewX(-5deg)}}
+@media(prefers-reduced-motion:reduce){
+ .cdp .zh-run{display:none}
+ .cdp .zh-bg img,.cdp .fog,.cdp .zh-in,.cdp .gh-t{animation:none}
+}

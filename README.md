@@ -68,8 +68,7 @@ npm run preview   # sirve dist/ para probar el build
 
 ### Cómo están hechas las vistas
 
-Todas las páginas son componentes Vue con el diseño de `models/` (ver
-`docs/plan-rediseno.md`). Cada vista se apoya en componentes de su zona en
+Las páginas son componentes Vue. Cada vista se apoya en componentes de su zona en
 `src/components/<zona>/` con sus estilos en `<style scoped>`. Los pocos CSS
 que quedan en `src/assets/styles/views/<vista>.css` (listas de ARC) se
 encierran solos en `.view-<vista>` gracias a `postcss.config.js`, para que no
@@ -96,9 +95,7 @@ datos, Data Dragon de Riot y las funciones de `/api`.
 `api/` son las **funciones serverless de Vercel** (proxy de MetaForge para
 ARC Raiders y Stripe). Tienen que llamarse `api/` porque es la carpeta que
 Vercel convierte en funciones; guardan las claves secretas, así que no pueden
-ir en el navegador. En `docs/borradores-premium-kv/` quedan las versiones de
-Stripe con Vercel KV que estaban sueltas en la raíz y no se llegaron a usar
-(probablemente se sustituyan por Firestore).
+ir en el navegador.
 
 ## Usuarios con Firebase
 
@@ -182,6 +179,37 @@ imágenes de `public/images/arc-raiders/` a partir del
 (licencia MIT). Instrucciones dentro del propio script.
 
 ## Despliegue en Vercel
+
+### Preview con Supabase
+
+1. En local, usa `.env.production.local` para el catálogo. En Vercel configura
+   **Preview** con `VITE_DATOS=supabase`, `VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_PUBLISHABLE_KEY` y la configuración web `VITE_FIREBASE_*`
+   de `.env.example`. Firebase sigue gestionando cuentas y progreso. No pongas
+   credenciales administrativas en variables VITE ni habilites pagos reales.
+2. Ejecuta `npm run build:preview`. Comprueba todos los contenidos y versiones
+   de `catalogo_juegos` y compila sin publicar. Revisa la SPA con `npm run preview`.
+   Las funciones de api/ necesitan una prueba adicional en Vercel.
+3. Confirma el proyecto que sirve el dominio en el equipo llama-sho. Hay varios
+   proyectos conectados al mismo repositorio. Usa `vercel link --team llama-sho --project NOMBRE_CONFIRMADO`
+   una sola vez. Comprueba el destino en `.vercel/project.json`.
+4. Ejecuta `vercel deploy --target=preview --scope llama-sho`. El prebuild
+   repite la verificación cuando VERCEL_ENV vale preview. Comprueba las rutas
+   directas, las funciones y el inicio de sesión antes de considerar producción.
+
+El esquema está en `supabase/migrations/`. Cuando cambien los JSON, sincroniza
+el catálogo antes de la preview. El proceso de Riot aún publica en Firestore.
+
+### Comprobación del índice
+
+Antes de publicar, ejecuta `npm run build` y `npm run check:catalogo` desde
+la raíz. El segundo comando valida los JSON y compara sus versiones con el índice
+del proveedor elegido como visitante, sin escribir ni usar una cuenta de servicio.
+Usa las variables VITE del entorno de producción local. Confirma que el proyecto
+coincide con el configurado en Vercel. Un 403 requiere revisar la lectura de
+`datos/_indice` y las reglas activas antes de publicar. La comprobación no
+descarga cada documento ni valida sus permisos individuales.
+Para validar únicamente los JSON sin red usa `npm run check:catalogo -- --local`.
 
 `vercel.json` ya indica que es un proyecto Vite (`npm run build`, salida en
 `dist/`), redirige las URLs antiguas (`/juegos`, `/index.html`,

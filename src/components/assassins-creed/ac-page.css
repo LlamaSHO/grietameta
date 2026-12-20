@@ -31,3 +31,11 @@
 .ac-page :is(a,button,summary,input,[tabindex]):focus-visible { outline: 2px solid var(--ac-ice); outline-offset: 3px; }
 .ac-page ::selection { background: #284d61; color: #fff; }
 @media (max-width: 860px) { .ac-wrap { width: calc(100% - 36px); } .ac-hero .dna { display: none; } }
+
+@media(prefers-reduced-motion:no-preference){
+ .ac-hero::after{content:"";position:absolute;inset:0 0 auto;height:90px;pointer-events:none;background:linear-gradient(transparent,#8fe3ff13);border-bottom:1px solid #a6eaff99;animation:ac-sweep 1.6s ease-out both}
+ .ac-hero h1{animation:ac-align .68s ease-out both}
+ .ac-hero .hud,.ac-hero .hero-progress{animation:ac-align .68s ease-out .12s both}
+}
+@keyframes ac-sweep{from{transform:translateY(-100%);opacity:0}25%{opacity:.86}to{transform:translateY(540%);opacity:0}}
+@keyframes ac-align{from{transform:translateY(-9px);opacity:0}}

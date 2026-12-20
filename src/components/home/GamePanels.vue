@@ -112,7 +112,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { statusLabel, useCatalog } from "@/components/nav/gamesCatalog";
+import { statusLabel, statusKey, useCatalog } from "@/components/nav/gamesCatalog";
 
 // Aspecto de cada juego en la portada (lo que no está en el catálogo):
 // tipo de efecto, logo, chips y texto del botón.
@@ -155,7 +155,7 @@ const rows = computed(() => [0, 3, 6].map((i) => panels.value.slice(i, i + 3)));
 
 function badgeClass(p) {
   if (p.status === "soon") return "next";
-  if (p.isNew && p.status === "live") return "new";
+  if (statusKey(p) === "new") return "new";
   return p.status === "live" ? "live" : "soon";
 }
 </script>

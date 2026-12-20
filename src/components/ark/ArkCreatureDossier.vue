@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from 'vue';
+import ArkBookmark from './ArkBookmark.vue';
+import { computed, ref, watch } from 'vue';
 import { dossierTile, iconTile } from './bestiarySprites';
 
 const props = defineProps({
@@ -7,6 +8,30 @@ const props = defineProps({
   maps: { type: Array, required: true },
   sheets: { type: Object, required: true },
 });
+const portraits = ['Astrocetus','Astrodelphis','Bloodstalker','Crystal Wyvern','Ferox',
+  'Maewing','Magmasaur','Noglin','Shadowmane','Voidwyrm'];
+const portrait = computed(() => portraits.indexOf(props.creature.p));
+const illustration = computed(() => {
+  const pos = portrait.value % 5;
+  return {
+    backgroundImage: 'url(/images/ark/referencias/field-' + (portrait.value < 5 ? 1 : 2) + '.png)',
+    backgroundPosition: (pos % 3 * 50) + '% ' + (pos < 3 ? 0 : 100) + '%'
+  };
+});
+const modes = computed(() => [
+  ...(props.creature.capture ? [['capture','Captura del juego']] : []),
+  ...(portrait.value >= 0 ? [['drawing','Ilustración · IA']] : []),
+  ...(props.creature.render ? [['render','Modelo']] : []),
+  ...(props.creature.reference ? [['sheet','Dosier']] : []),
+  ['icon','Icono'],
+]);
+const imageMode = ref();
+watch(() => props.creature.p, () => { imageMode.value = modes.value[0][0]; }, { immediate: true });
+const sourceName = computed(() => ({
+  capture: props.creature.captureName, render: props.creature.renderName, sheet: props.creature.reference?.species,
+  drawing: props.creature.captureName, icon: props.creature.iconName,
+})[imageMode.value]);
+const file = computed(() => (imageMode.value === 'render' ? props.creature.render : props.creature.capture)?.split('/').pop().replace(/^640px-/, ''));
 const habitats = { T: 'tierra', A: 'aire', W: 'agua' };
 const appearances = computed(() => [...new Set(props.creature.m.map(index => props.maps[index]).filter(Boolean))]);
 const wiki = computed(() => 'https://ark.wiki.gg/wiki/' + encodeURIComponent(props.creature.p.replaceAll(' ', '_')));
@@ -15,12 +40,26 @@ const wiki = computed(() => 'https://ark.wiki.gg/wiki/' + encodeURIComponent(pro
 <template>
   <aside tabindex="-1" aria-label="Ficha de criatura" aria-live="polite">
     <div class="dimg">
-      <span v-if="creature.di2" class="dos" role="img" :aria-label="'Dosier de ' + creature.n" :style="dossierTile(creature.di2, sheets)"></span>
-      <span v-else-if="creature.ii >= 0" class="ico big" :style="iconTile(creature.ii, sheets)" aria-hidden="true"></span>
-      <span v-else class="fallback" aria-hidden="true">{{ creature.n.slice(0, 2) }}</span>
+      <img v-if="imageMode === 'capture'" class="capture" :src="creature.capture" :alt="'Captura de '+sourceName">
+      <img v-else-if="imageMode === 'render'" class="capture" :src="creature.render" :alt="'Modelo de '+sourceName">
+      <div v-else-if="imageMode === 'drawing'" class="field-art" :style="illustration" role="img" :aria-label="'Interpretación artística de '+sourceName"></div>
+      <span v-else-if="imageMode === 'sheet'" class="dos" role="img" :aria-label="'Dosier de ' + sourceName" :style="dossierTile(creature.reference.tile, sheets)"></span>
+      <img v-else-if="creature.iconUrl || portrait >= 0" width="160" height="160" style="object-fit:contain" :src="creature.iconUrl || '/images/ark/referencias/'+creature.p.replaceAll(' ','_')+'.png'" :alt="'Icono de '+sourceName">
+      <span v-else class="ico big" :style="iconTile(creature.ii, sheets)" role="img" :aria-label="'Icono de '+sourceName"></span>
     </div>
-    <em>{{ creature.v ? 'Variante de ' + creature.b : 'Especie' }}</em>
+    <div v-if="modes.length > 1" class="art-picker" role="group" aria-label="Imagen de la criatura">
+      <button v-for="[mode,label] in modes" :key="mode" type="button" :aria-pressed="imageMode === mode" @click="imageMode=mode">{{label}}</button>
+    </div>
+    <p class="src">
+      <template v-if="imageMode==='drawing'">Interpretación de Grieta Meta generada con IA a partir de la captura.</template>
+      <a v-else-if="['capture','render'].includes(imageMode)" :href="'https://ark.wiki.gg/wiki/File:'+file" target="_blank" rel="noopener">{{imageMode==='render' ? 'Modelo' : 'Captura'}} en la wiki de ARK ↗</a>
+      <template v-else-if="imageMode==='icon'">Icono de la wiki de ARK.</template>
+      <template v-else>Dosier de campo.</template>
+      <strong v-if="sourceName !== creature.p"> Referencia de {{ sourceName }}. El aspecto puede variar.</strong>
+    </p>
+    <em>{{ creature.v ? (creature.b === creature.p ? 'Variante' : 'Variante de ' + (creature.reference?.species || creature.b)) : 'Especie' }}</em>
     <h2>{{ creature.n }}</h2>
+    <ArkBookmark :name="creature.p" />
     <p v-if="creature.us" class="uso">{{ creature.us }}</p>
     <div class="tags">
       <span v-for="[label, enabled] in [['Domable', creature.tm], ['Montura', creature.rd], ['Se cría', creature.br]]" :key="label" :class="enabled ? 'ok' : 'no'" :aria-label="label + (enabled ? ': sí' : ': no')">{{ label }}</span>

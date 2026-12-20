@@ -11,7 +11,8 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { currentLink, visit, personalState, persistPersonal } from './components/home/personal';
+import { computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import SiteNav from "@/components/nav/SiteNav.vue";
 import SiteFooter from "@/components/SiteFooter.vue";
@@ -21,6 +22,11 @@ import { GAME_NAVS } from "@/components/nav/games";
 
 const route = useRoute();
 const router = useRouter();
+watch(() => route.meta.game && currentLink(route)?.url, url => {
+  if (!url || personalState.value.privateMode) return;
+  visit(personalState.value, url);
+  persistPersonal();
+}, { immediate: true });
 
 // Juego de la página actual (meta.game en el router): decide la barra del
 // juego en el nav, el aviso legal del footer y el acento de color (zona).

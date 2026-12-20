@@ -14,7 +14,6 @@ const categories = ['básico', 'elaborado', 'comida'];
     notice="El recolector adecuado ahorra tiempo y peso. Compara herramienta, criatura y bioma antes de salir.">
     <ArkCatalogue kind="recursos" :entries="request.data.recursos" :categories="categories">
       <template #row="{ entry }">
-        <span class="level resource">{{ entry.tipo.toUpperCase() }}</span>
         <span class="row-main"><b>{{ entry.nombre }}</b><small>{{ entry.mejor }}</small></span>
         <span class="badge">{{ entry.tipo }}</span>
       </template>
@@ -24,7 +23,6 @@ const categories = ['básico', 'elaborado', 'comida'];
         <p class="panel-intro">{{ entry.uso }}</p>
         <section class="detail-block"><h3>Dónde se consigue</h3><p>{{ entry.obtencion }}</p></section>
         <section class="detail-block"><h3>Mejor herramienta o criatura</h3><p>{{ entry.mejor }}</p></section>
-        <section class="detail-block"><h3>Para qué sirve</h3><p>{{ entry.uso }}</p></section>
         <section class="detail-block"><h3>Mapas</h3><p>{{ entry.mapas }}</p></section>
         <a :href="entry.fuente" target="_blank" rel="noopener noreferrer">Consultar en la wiki ↗</a>
       </template>

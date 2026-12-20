@@ -1,12 +1,21 @@
 <script setup>
+import { useRouter, useRoute } from 'vue-router';
+import { buildVisuals } from './dossierReferences';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import ArkCreatureDossier from './ArkCreatureDossier.vue';
 import { iconTile } from './bestiarySprites';
 
 const props = defineProps({ catalogue: { type: Object, required: true } });
+const route = useRoute();
+const router = useRouter();
+
 const perPage = 60;
-const defaults = { query: '', game: '', kind: '', group: '', map: '', diet: '', tame: false, ride: false };
+const defaults = { query: '', art: '', game: '', kind: '', group: '', map: '', diet: '', tame: false, ride: false };
 const filters = reactive({ ...defaults });
+watch(() => route.query.mapa, name => {
+  const index = props.catalogue.mapas.indexOf(name);
+  filters.map = index < 0 ? '' : index;
+}, { immediate: true });
 const limit = ref(perPage);
 const activeId = ref(null);
 const dossier = ref(null);
@@ -17,10 +26,12 @@ function normalize(text) {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
 
-const entries = computed(() => props.catalogue.criaturas.map((creature, id) => ({
-  ...creature, id, search: normalize(creature.n + ' ' + creature.b),
+const entries = computed(() => buildVisuals(props.catalogue.criaturas).map((creature, id) => ({
+  ...creature, id,
+  search: normalize([creature.n, creature.b, creature.p].join(' ')),
 })));
 const options = computed(() => [
+  { key: 'art', label: 'Imagen', empty: 'Todas', values: [['capture','Con captura'],['reference','Con dosier'],['render','Con modelo'],['icon','Solo icono']] },
   { key: 'group', label: 'Grupo', empty: 'Todos', values: [...new Set(entries.value.map(({ gr }) => gr).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')).map(value => [value, value]) },
   { key: 'map', label: 'Mapa', empty: 'Todos', values: props.catalogue.mapas.map((map, index) => [index, map]) },
   { key: 'diet', label: 'Dieta', empty: 'Todas', values: [...new Set(entries.value.map(({ di }) => di).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')).map(value => [value, value]) },
@@ -28,6 +39,7 @@ const options = computed(() => [
 const results = computed(() => {
   const query = normalize(filters.query.trim());
   return entries.value.filter(creature => creature.search.includes(query)
+    && (!filters.art || (filters.art === 'icon' ? !creature.capture && !creature.render && !creature.reference : creature[filters.art]))
     && (!filters.game || creature.g.includes(filters.game))
     && (!filters.kind || creature.v === (filters.kind === 'variant'))
     && (!filters.group || creature.gr === filters.group)
@@ -40,9 +52,36 @@ const selected = computed(() => results.value.find(({ id }) => id === activeId.v
   ?? results.value.find(({ n, v }) => n === 'Rex' && !v)
   ?? results.value[0]);
 
-watch(filters, () => { limit.value = perPage; });
+// Al abrir una ficha guardada, evita renderizar todas las tandas anteriores.
+const visibleCreatures = computed(() => {
+  const page = results.value.slice(0, limit.value);
+  const target = selected.value;
+  if (target && activeId.value === target.id && !page.includes(target)) {
+    return [target, ...page.slice(0, -1)];
+  }
+  return page;
+});
+watch(filters, () => {
+  limit.value = perPage;
+  const mapa = props.catalogue.mapas[filters.map];
+  const ficha = selected.value?.p === route.query.ficha ? route.query.ficha : undefined;
+  if (route.query.mapa !== mapa || route.query.ficha !== ficha) {
+    router.replace({ path: route.path, query: { ...route.query, mapa, ficha } });
+  }
+});
+
+watch(() => route.query.ficha, async name => {
+  const match = entries.value.find(entry => entry.p === name);
+  if (!match || activeId.value === match.id) return;
+  const map = props.catalogue.mapas.indexOf(route.query.mapa);
+  Object.assign(filters, defaults, { map: match.m.includes(map) ? map : '' });
+  activeId.value = match.id;
+  await nextTick();
+  dossier.value?.$el.scrollIntoView({ block: 'start' });
+}, { immediate: true });
 
 async function select(creature) {
+  router.replace({ path: route.path, query: { ...route.query, ficha: creature.p, mapa: props.catalogue.mapas[filters.map] } });
   activeId.value = creature.id;
   if (!window.matchMedia('(max-width: 1100px)').matches) return;
   await nextTick();
@@ -85,10 +124,11 @@ async function select(creature) {
   <div v-else class="cr2">
     <div>
       <div class="cg">
-        <button v-for="creature in results.slice(0, limit)" :key="creature.id" type="button" class="ck"
+        <button v-for="creature in visibleCreatures" :key="creature.id" type="button" class="ck"
           :aria-pressed="creature.id === selected.id" @click="select(creature)">
-          <span v-if="creature.ii >= 0" class="ico" :style="iconTile(creature.ii, catalogue.laminas)" aria-hidden="true"></span>
-          <span v-else class="noi" aria-hidden="true">{{ creature.n.slice(0, 2) }}</span>
+          <img v-if="creature.iconUrl" :src="creature.iconUrl" width="64" height="64" style="object-fit:contain" alt="">
+          <span v-else class="ico" :style="iconTile(creature.ii, catalogue.laminas)" aria-hidden="true"></span>
+          <small v-if="creature.iconName !== creature.p">Ref. {{ creature.iconName }}</small>
           <b>{{ creature.n }}</b>
           <small>{{ creature.gr }}{{ creature.di ? ' · ' + creature.di : '' }}</small>
           <span v-if="creature.v" class="vt">Variante</span>

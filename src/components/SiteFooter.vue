@@ -4,36 +4,36 @@
     <div class="wrap">
       <div class="foot-top">
         <div class="foot-about">
-          <RouterLink class="brand" to="/" aria-label="GrietaMeta, inicio">
+          <RouterLink class="brand" to="/" :aria-label="$t('nav.home')">
             <GmMark :size="26" />
             <span class="gm-brand-name">GRIETA<span>META</span></span>
           </RouterLink>
-          <p>{{ notice }}</p>
+          <p>{{ $t(noticeKey) }}</p>
         </div>
 
         <div class="foot-cols">
-          <nav class="foot-col" aria-label="Juegos">
-            <h4>Juegos</h4>
+          <nav class="foot-col" :aria-label="$t('footer.games')">
+            <h4>{{ $t("footer.games") }}</h4>
             <template v-for="g in games" :key="g.slug">
               <RouterLink v-if="g.url" :to="g.url">{{ g.name }}</RouterLink>
-              <span v-else class="soon">{{ g.name }} · Próximamente</span>
+              <span v-else class="soon">{{ g.name }} · {{ $t("footer.soon") }}</span>
             </template>
           </nav>
-          <nav class="foot-col" aria-label="Ayuda">
-            <h4>Ayuda</h4>
-            <RouterLink to="/contacto">Contáctanos</RouterLink>
-            <RouterLink :to="{ path: '/contacto', query: { motivo: 'juego' } }">Pedir un juego</RouterLink>
-            <RouterLink :to="{ path: '/contacto', query: { motivo: 'error' } }">Avisar de un error</RouterLink>
+          <nav class="foot-col" :aria-label="$t('footer.help')">
+            <h4>{{ $t("footer.help") }}</h4>
+            <RouterLink to="/contacto">{{ $t("footer.contact") }}</RouterLink>
+            <RouterLink :to="{ path: '/contacto', query: { motivo: 'juego' } }">{{ $t("footer.requestGame") }}</RouterLink>
+            <RouterLink :to="{ path: '/contacto', query: { motivo: 'error' } }">{{ $t("footer.reportBug") }}</RouterLink>
           </nav>
-          <nav class="foot-col" aria-label="Legal">
-            <h4>Legal</h4>
-            <RouterLink to="/privacidad">Privacidad</RouterLink>
-            <RouterLink to="/publicidad">Publicidad</RouterLink>
+          <nav class="foot-col" :aria-label="$t('footer.legal')">
+            <h4>{{ $t("footer.legal") }}</h4>
+            <RouterLink to="/privacidad">{{ $t("footer.privacy") }}</RouterLink>
+            <RouterLink to="/publicidad">{{ $t("footer.ads") }}</RouterLink>
           </nav>
         </div>
       </div>
 
-      <div class="foot-bottom">© 2026 GrietaMeta. Todos los derechos reservados. Prohibida su reproducción total o parcial sin permiso.</div>
+      <div class="foot-bottom">{{ $t("footer.rights") }}</div>
     </div>
   </footer>
 </template>
@@ -45,24 +45,19 @@ import { useCatalog } from "@/components/nav/gamesCatalog";
 
 const props = defineProps({ gameSlug: { type: String, default: null } });
 
-// Aviso legal según el juego de la página.
-const NOTICES = {
-  lol: "GrietaMeta no está afiliado a Riot Games. League of Legends y Riot Games son marcas registradas o marcas comerciales de Riot Games, Inc. GrietaMeta se avala en los \"Legal Jibber Jabber\" de Riot Games con contenido creado bajo la política de terceros.",
-  "arc-raiders": "El contenido de ARC Raiders pertenece a Embark Studios AB y sus licenciantes. GrietaMeta no está afiliado ni respaldado por Embark Studios.",
-  "zelda-totk": "GrietaMeta es un sitio de fans y no está afiliado a Nintendo. The Legend of Zelda y Tears of the Kingdom son marcas de Nintendo. Todo el contenido es texto e iconos propios, sin material oficial.",
-  pokemon: "GrietaMeta es un sitio de fans y no está afiliado a Nintendo, Game Freak ni The Pokémon Company. Pokémon y sus nombres son marcas de sus propietarios.",
-  "assassins-creed": "GrietaMeta es un sitio de fans y no está afiliado a Ubisoft. Assassin's Creed y sus imágenes son marcas y material de Ubisoft Entertainment.",
-  "cod-zombis": "GrietaMeta es un sitio de fans y no está afiliado a Activision ni a Treyarch. Call of Duty, Black Ops y sus imágenes son marcas y material de Activision.",
-  ark: "GrietaMeta es un sitio de fans y no está afiliado a Studio Wildcard. ARK: Survival Evolved y sus imágenes son material de Studio Wildcard. Datos y dosieres: ARK Official Community Wiki (ark.wiki.gg).",
-};
-const DEFAULT_NOTICE = "GrietaMeta es un sitio de fans, no está afiliado a los estudios de los juegos mencionados. Las marcas pertenecen a sus propietarios.";
-const notice = computed(() => NOTICES[props.gameSlug] || DEFAULT_NOTICE);
+// Aviso legal según el juego de la página (textos en src/i18n: footer.notice.*).
+const NOTICE_SLUGS = ["lol", "arc-raiders", "zelda-totk", "pokemon", "assassins-creed", "cod-zombis", "ark"];
+const noticeKey = computed(() => "footer.notice." + (NOTICE_SLUGS.includes(props.gameSlug) ? props.gameSlug : "default"));
 
 const { games } = useCatalog();
 </script>
 
 <style scoped>
 .foot {
+  /* Capa propia: algunos juegos (CoD) ponen un fondo fijo a pantalla completa
+     dentro de un contexto de apilamiento que, si no, se pinta encima del pie. */
+  position: relative;
+  z-index: 1;
   margin-top: 72px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   padding: 48px 0 40px;

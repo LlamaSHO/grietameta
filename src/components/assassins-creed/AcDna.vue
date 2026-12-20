@@ -35,4 +35,12 @@
 .rungs path { stroke: #9de9ff40; stroke-width: .7; }
 .beads circle:first-child { fill: #8fe3ff; }
 .beads circle { fill: #e9f8ff; opacity: .83; }
+
+@media(prefers-reduced-motion:no-preference) {
+ .backbone{stroke-dasharray:400;animation:decode 1.45s ease-out both}
+ .secondary{animation-delay:.15s}
+ .beads,.rungs{animation:resolve-points .72s .48s ease-out both}
+}
+@keyframes decode {from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+@keyframes resolve-points {from{opacity:0}}
 </style>

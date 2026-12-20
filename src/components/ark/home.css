@@ -612,7 +612,7 @@
   box-shadow: 0 8px 18px rgba(0,0,0,.4);
 }
 
-.dosier .mp[aria-pressed="true"] {
+.dosier .mp[aria-current="true"] {
   box-shadow: 0 0 0 3px var(--ac);
 }
 
